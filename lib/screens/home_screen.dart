@@ -1,9 +1,11 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:unimi_app/providers/providers.dart';
 import 'package:unimi_app/repository/unimi_repository.dart';
-import 'package:unimi_app/services/unimi_service.dart';
+import 'package:unimi_app/screens/login_screen.dart';
+import 'package:unimi_app/screens/splash_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,17 +15,26 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  int pageNumber = 3;
+  int pageNumber = 0;
+
+  UnimiRepository? _unimiRepository;
+  String? currentUrl;
+  bool loading = true;
+
+  Future<void> _onRefresh() async {
+    await Future.delayed(Duration(seconds: 2));
+  }
 
   @override
   Widget build(BuildContext context) {
     final List<Widget> headers = [
-      const FHeader(title: Text('Home')),
+      FHeader(
+        title: Image.asset(
+          'assets/images/logo.png',
+          height: 30.0,
+        ),
+      ),
       const FHeader(title: Text('Categories')),
-      const FHeader(title: Text('Search')),
       FHeader(
         title: const Text('Settings'),
         actions: [
@@ -36,9 +47,78 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     final List<Widget> contents = [
-      const Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [Text('Home Placeholder')],
+      RefreshIndicator(
+        onRefresh: _onRefresh,
+        triggerMode: RefreshIndicatorTriggerMode.anywhere,
+        child: ListView(
+          padding: const EdgeInsets.all(16.0),
+          children: [
+            const Text(
+              'Benvenuto, Studente!',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 20),
+              
+            // Sezione Menù
+            const Text(
+              'Seleziona una sezione:',
+              style: TextStyle(fontSize: 18),
+            ),
+            const SizedBox(height: 10),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                MenuCard(icon: Icons.book, title: 'Corsi'),
+                MenuCard(icon: Icons.calendar_today, title: 'Eventi'),
+                MenuCard(
+                    icon: Icons.assignment_turned_in, title: 'Esami'),
+              ],
+            ),
+            const SizedBox(height: 20),
+              
+            // Sezione Notizie
+            const Text(
+              'Notizie recenti:',
+              style: TextStyle(fontSize: 18),
+            ),
+            const SizedBox(height: 10),
+            Card(
+              elevation: 2,
+              child: ListTile(
+                title: const Text(
+                    'Il prossimo esame di matematica è il 15 Marzo'),
+                subtitle: const Text('Scopri di più...'),
+                trailing: const Icon(Icons.arrow_forward),
+                onTap: () {
+                  // Aggiungi la navigazione
+                },
+              ),
+            ),
+            const SizedBox(height: 20),
+              
+            // Sezione Eventi
+            const Text(
+              'Prossimi eventi:',
+              style: TextStyle(fontSize: 18),
+            ),
+            const SizedBox(height: 10),
+            Card(
+              elevation: 2,
+              child: ListTile(
+                title: const Text(
+                    'Conferenza sulla ricerca scientifica - 12 Marzo'),
+                subtitle: const Text('Registrati ora!'),
+                trailing: const Icon(Icons.arrow_forward),
+                onTap: () {
+                  // Aggiungi la navigazione
+                },
+              ),
+            ),
+          ],
+        ),
       ),
       const Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -46,53 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       const Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [Text('Search Placeholder')],
-      ),
-      Column(
-        children: [
-          const SizedBox(height: 5),
-          FCard(
-            title: const Text('Account'),
-            subtitle: const SizedBox(height: 10),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  FTextField.email(
-                    controller: _emailController,
-                    label: const Text('Email'),
-                    hint: 'janedoe@foruslabs.com',
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    validator: (value) => (value?.contains('@') ?? false)
-                        ? null
-                        : 'Please enter a valid email.',
-                  ),
-                  const SizedBox(height: 10),
-                  FTextField.password(
-                    controller: _passwordController,
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    validator: (value) => 8 <= (value?.length ?? 0)
-                        ? null
-                        : 'Password must be at least 8 characters long.',
-                  ),
-                  const SizedBox(height: 16),
-                  FButton(
-                    label: const Text('Login'),
-                    onPress: () async {
-                      if (!_formKey.currentState!.validate()) {
-                        return; // Form is invalid.
-                      }
-                      new UnimiRepository()
-                          .login(_emailController.text, _passwordController.text);
-
-                      // log((await UnimiService().getData('E96B86ED1F3FF54180FF8AE996FAFFD4')).data);
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+        children: [Text('Settings Placeholder')],
       ),
     ];
 
@@ -109,20 +143,88 @@ class _HomeScreenState extends State<HomeScreen> {
           label: Text('Categories'),
         ),
         FBottomNavigationBarItem(
-          icon: Icon(Icons.search_outlined),
-          label: Text('Search'),
-        ),
-        FBottomNavigationBarItem(
           icon: Icon(Icons.settings_outlined),
           label: Text('Settings'),
         ),
       ],
     );
 
-    return FScaffold(
-      header: headers[pageNumber],
-      content: contents[pageNumber],
-      footer: footer,
+    return Stack(
+      children: [
+        // Expanded(
+        Consumer(
+          builder: (context, ref, child) {
+            _unimiRepository = ref.watch(unimiRepositoryProvider);
+
+            return SizedBox(
+              width: 300.0,
+              height: 300.0,
+              child: InAppWebView(
+                initialUrlRequest: URLRequest(
+                  url: WebUri("https://unimia.unimi.it"),
+                ),
+                onWebViewCreated: (controller) {
+                  _unimiRepository!.init(controller);
+                },
+                onLoadStart: (controller, url) {
+                  setState(() => loading = true);
+                },
+                onLoadStop: (controller, url) {
+                  controller.getHtml().then((String? html) {
+                    setState(() {
+                      _unimiRepository!.setHtml(html);
+                      loading = false;
+                    });
+
+                    if (url != null) {
+                      setState(() {
+                        currentUrl = url.toString();
+                      });
+                    }
+                  });
+                },
+              ),
+            );
+          },
+        ),
+        if (loading)
+          const SplashScreen()
+        else if (currentUrl!.contains("https://cas.unimi.it/login"))
+          LoginPage()
+        else if (currentUrl ==
+            "https://unimia.unimi.it/portal/server.pt/community/unimia/207")
+          FScaffold(
+            header: headers[pageNumber],
+            content: contents[pageNumber],
+            footer: footer,
+          ),
+      ],
+    );
+  }
+}
+
+class MenuCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+
+  const MenuCard({super.key, required this.icon, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        CircleAvatar(
+          radius: 30,
+          backgroundColor: const Color(0xFF003366),
+          child: Icon(
+            icon,
+            color: Colors.white,
+            size: 30,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(title),
+      ],
     );
   }
 }
