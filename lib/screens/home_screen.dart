@@ -1,28 +1,30 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import 'package:unimi_app/providers/providers.dart';
 import 'package:unimi_app/repository/unimi_repository.dart';
 import 'package:unimi_app/screens/login_screen.dart';
+import 'package:unimi_app/screens/profile_screen.dart';
 import 'package:unimi_app/screens/splash_screen.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   int pageNumber = 0;
 
-  UnimiRepository? _unimiRepository;
   String? currentUrl;
   bool loading = true;
+  Map<String, dynamic>? data;
 
   Future<void> _onRefresh() async {
-    await Future.delayed(Duration(seconds: 2));
+    await Future.delayed(const Duration(seconds: 2));
   }
 
   @override
@@ -31,12 +33,12 @@ class _HomeScreenState extends State<HomeScreen> {
       FHeader(
         title: Image.asset(
           'assets/images/logo.png',
-          height: 30.0,
+          height: 25.0,
         ),
       ),
       const FHeader(title: Text('Categories')),
       FHeader(
-        title: const Text('Settings'),
+        title: const Text('Profilo'),
         actions: [
           FHeaderAction(
             icon: const Icon(Icons.more_horiz_outlined),
@@ -53,15 +55,104 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16.0),
           children: [
-            const Text(
-              'Benvenuto, Studente!',
-              style: TextStyle(
+            Text(
+              'Benvenuto, ${data?['profile']?['name'] ?? 'Studente'}!',
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 20),
-              
+
+            FCard(
+              title: const Text('Profilo'),
+              subtitle: const SizedBox(height: 10),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      const Text(
+                        'Matricola',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          data?['profile']?['serialNumber'] ?? '--',
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Text(
+                        'Tipo di corso',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          data?['profile']?['degreeType'] ?? '--',
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Text(
+                        'Corso',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          data?['profile']?['degree'] ?? '--',
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Text(
+                        'Anno',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          data?['profile']?['year']?.toString() ?? '--',
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
             // Sezione Menù
             const Text(
               'Seleziona una sezione:',
@@ -73,12 +164,11 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 MenuCard(icon: Icons.book, title: 'Corsi'),
                 MenuCard(icon: Icons.calendar_today, title: 'Eventi'),
-                MenuCard(
-                    icon: Icons.assignment_turned_in, title: 'Esami'),
+                MenuCard(icon: Icons.assignment_turned_in, title: 'Esami'),
               ],
             ),
             const SizedBox(height: 20),
-              
+
             // Sezione Notizie
             const Text(
               'Notizie recenti:',
@@ -88,8 +178,8 @@ class _HomeScreenState extends State<HomeScreen> {
             Card(
               elevation: 2,
               child: ListTile(
-                title: const Text(
-                    'Il prossimo esame di matematica è il 15 Marzo'),
+                title:
+                    const Text('Il prossimo esame di matematica è il 15 Marzo'),
                 subtitle: const Text('Scopri di più...'),
                 trailing: const Icon(Icons.arrow_forward),
                 onTap: () {
@@ -98,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 20),
-              
+
             // Sezione Eventi
             const Text(
               'Prossimi eventi:',
@@ -124,10 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [Text('Categories Placeholder')],
       ),
-      const Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [Text('Settings Placeholder')],
-      ),
+      const ProfileScreen(),
     ];
 
     final Widget footer = FBottomNavigationBar(
@@ -143,54 +230,55 @@ class _HomeScreenState extends State<HomeScreen> {
           label: Text('Categories'),
         ),
         FBottomNavigationBarItem(
-          icon: Icon(Icons.settings_outlined),
-          label: Text('Settings'),
+          icon: Icon(Icons.account_circle_outlined),
+          label: Text('Profilo'),
         ),
       ],
     );
 
     return Stack(
       children: [
-        // Expanded(
-        Consumer(
-          builder: (context, ref, child) {
-            _unimiRepository = ref.watch(unimiRepositoryProvider);
+        SizedBox(
+          width: 300.0,
+          height: 300.0,
+          child: InAppWebView(
+            initialUrlRequest: URLRequest(
+              url: WebUri("https://unimia.unimi.it"),
+            ),
+            onWebViewCreated: (controller) {
+              ref.read(unimiRepositoryProvider.notifier).init(controller);
+              log(controller.toString());
+            },
+            onLoadStart: (controller, url) {
+              setState(() => loading = true);
+            },
+            onLoadStop: (controller, url) {
+              controller.getHtml().then((String? html) {
+                setState(() {
+                  ref.read(unimiRepositoryProvider.notifier).setHtml(html);
+                  loading = false;
+                });
+                log(ref
+                    .read(unimiRepositoryProvider.notifier)
+                    .getData()
+                    .toString());
+                setState(() {
+                  data = ref.read(unimiRepositoryProvider.notifier).getData();
+                });
 
-            return SizedBox(
-              width: 300.0,
-              height: 300.0,
-              child: InAppWebView(
-                initialUrlRequest: URLRequest(
-                  url: WebUri("https://unimia.unimi.it"),
-                ),
-                onWebViewCreated: (controller) {
-                  _unimiRepository!.init(controller);
-                },
-                onLoadStart: (controller, url) {
-                  setState(() => loading = true);
-                },
-                onLoadStop: (controller, url) {
-                  controller.getHtml().then((String? html) {
-                    setState(() {
-                      _unimiRepository!.setHtml(html);
-                      loading = false;
-                    });
-
-                    if (url != null) {
-                      setState(() {
-                        currentUrl = url.toString();
-                      });
-                    }
+                if (url != null) {
+                  setState(() {
+                    currentUrl = url.toString();
                   });
-                },
-              ),
-            );
-          },
+                }
+              });
+            },
+          ),
         ),
         if (loading)
           const SplashScreen()
         else if (currentUrl!.contains("https://cas.unimi.it/login"))
-          LoginPage()
+          const LoginScreen()
         else if (currentUrl ==
             "https://unimia.unimi.it/portal/server.pt/community/unimia/207")
           FScaffold(
