@@ -2,7 +2,6 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forui/forui.dart';
 import 'package:unimi_app/models/student_data.dart';
 import 'package:unimi_app/repository/unimi_repository.dart';
 
