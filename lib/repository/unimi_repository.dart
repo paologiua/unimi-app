@@ -1,6 +1,11 @@
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:beautiful_soup_dart/beautiful_soup.dart';
+import 'package:unimi_app/models/career_data.dart';
+import 'package:unimi_app/models/curriculum_data.dart';
+import 'package:unimi_app/models/last_exam.dart';
+import 'package:unimi_app/models/profile_data.dart';
+import 'package:unimi_app/models/student_data.dart';
 
 part 'unimi_repository.g.dart';
 
@@ -25,60 +30,49 @@ document.querySelector('input[type="submit"]').click();
 """);
   }
 
-  setHtml(String? html) {
+  void setHtml(String? html) {
     this.html = html;
     if (html != null) bs = BeautifulSoup(html);
   }
 
-  String _getName() {
-    String capitalize(String str) {
-      if (str.isEmpty) {
-        return str;
+  ProfileData getProfileData() {
+    String getName() {
+      final element = bs?.find('#welcome > h2');
+      final name = element?.getText().replaceFirst('Home:', '').trim() ?? '';
+
+      return capitalizeEachWord(name);
+    }
+
+    String getDataByKeyword(String keyword) {
+      final elements = bs?.findAll('#div_profilo > div > div > ul > li') ?? [];
+      for (var element in elements) {
+        final text = element.getText().trim().replaceAll(RegExp(r'\s+'), ' ');
+        final parts = text.split(':');
+        if (parts[0].contains(keyword)) {
+          return parts.sublist(1).join('').trim();
+        }
       }
-      return str[0].toUpperCase() + str.substring(1).toLowerCase();
+      return '';
     }
 
-    String capitalizeEachWord(String str) {
-      return str.split(' ').map((word) => capitalize(word)).join(' ');
-    }
-
-    final element = bs?.find('#welcome > h2');
-    final name = element?.getText().replaceFirst('Home:', '').trim() ?? '';
-
-    return capitalizeEachWord(name);
+    return ProfileData(
+      name: getName(),
+      degreeType: getDataByKeyword('Tipo di corso'),
+      degree: getDataByKeyword('Corso'),
+      year: int.tryParse(getDataByKeyword('Anno')) ?? 0,
+      entryType: getDataByKeyword('Tipo di iscrizione'),
+      serialNumber: getDataByKeyword('Matricola'),
+      lastEnrolmentYear: getDataByKeyword('Ultimo anno di iscrizione'),
+      residence: capitalizeEachWord(getDataByKeyword('Residenza')),
+      residencePhoneNumber: getDataByKeyword('Telefono (residenza)'),
+      domicile: capitalizeEachWord(getDataByKeyword('Recapito')),
+      domicilePhoneNumber: getDataByKeyword('Telefono (recapito)'),
+      mobilePhoneNumber: getDataByKeyword('Cellulare'),
+      email: getDataByKeyword('Email'),
+    );
   }
 
-  String _getDataByKeyword(String keyword) {
-    final elements = bs?.findAll('#div_profilo > div > div > ul > li') ?? [];
-    for (var element in elements) {
-      final text = element.getText().trim().replaceAll(RegExp(r'\s+'), ' ');
-      final parts = text.split(':');
-      if (parts[0].contains(keyword)) {
-        return parts.sublist(1).join('').trim();
-      }
-    }
-    return '';
-  }
-
-  Map<String, dynamic> getProfileData() {
-    return {
-      'name': _getName(),
-      'degreeType': _getDataByKeyword('Tipo di corso'),
-      'degree': _getDataByKeyword('Corso'),
-      'year': int.tryParse(_getDataByKeyword('Anno')) ?? 0,
-      'entryType': _getDataByKeyword('Tipo di iscrizione'),
-      'serialNumber': _getDataByKeyword('Matricola'),
-      'lastEnrolmentYear': _getDataByKeyword('Ultimo anno di iscrizione'),
-      'residence': _getDataByKeyword('Residenza'),
-      'residencePhoneNumber': _getDataByKeyword('Telefono (residenza)'),
-      'domicile': _getDataByKeyword('Recapito'),
-      'domicilePhoneNumber': _getDataByKeyword('Telefono (recapito)'),
-      'mobilePhoneNumber': _getDataByKeyword('Cellulare'),
-      'email': _getDataByKeyword('Email'),
-    };
-  }
-
-  List<Map<String, String>> getCurriculumData() {
+  List<CurriculumData> getCurriculumData() {
     final elements =
         bs?.findAll('#div_pds_carriera_aperto > table > tbody > tr') ?? [];
     return elements.map((element) {
@@ -86,11 +80,16 @@ document.querySelector('input[type="submit"]').click();
       final code = children.isNotEmpty ? children[0].getText().trim() : '';
       final course = children.length > 1 ? children[1].getText().trim() : '';
       final cfu = children.length > 2 ? children[2].getText().trim() : '';
-      return {'code': code, 'course': course, 'cfu': cfu};
+
+      return CurriculumData(
+        code: code,
+        course: course,
+        cfu: cfu,
+      );
     }).toList();
   }
 
-  Map<String, dynamic> getCareerData() {
+  CareerData getCareerData() {
     String getDataByKeywordCareer(String keyword) {
       final element =
           bs?.find('#pt-portlet-content-225 .portlet_container > div');
@@ -124,25 +123,34 @@ document.querySelector('input[type="submit"]').click();
     final voteMatch = RegExp(r'\d+(\.\d+)?').firstMatch(vote);
     vote = voteMatch?.group(0) ?? vote;
 
-    return {
-      'recordedExamsNumber':
-          int.tryParse(getDataByKeywordCareer('Esami registrati (in piano)')) ??
-              0,
-      'votesAverage': double.tryParse(
-              getDataByKeywordCareer('Media dei voti (esami in piano)')) ??
-          0.0,
-      'lastRecordedExam': {'course': course, 'date': date, 'vote': vote},
-      'totalCfu': double.tryParse(getDataByKeywordCareer(
-              'CFU totali (esami e altre attività in piano e fuori piano)')) ??
-          0.0,
-    };
+    return CareerData(
+      recordedExamsNumber: int.tryParse(getDataByKeywordCareer('Esami registrati (in piano)')) ?? 0,
+      votesAverage: double.tryParse(getDataByKeywordCareer('Media dei voti (esami in piano)')) ?? 0.0,
+      lastRecordedExam: LastRecordedExam(
+        course: course,
+        date: date,
+        vote: vote,
+      ),
+      totalCfu: double.tryParse(getDataByKeywordCareer('CFU totali (esami e altre attività in piano e fuori piano)')) ?? 0.0,
+    );
   }
 
-  Map<String, dynamic> getData() {
-    return {
-      'profile': getProfileData(),
-      'curriculum': getCurriculumData(),
-      'career': getCareerData(),
-    };
+  StudentData getData() {
+    return StudentData(
+      profile: getProfileData(),
+      curriculum: getCurriculumData(),
+      career: getCareerData(),
+    );
   }
+}
+
+String capitalize(String str) {
+  if (str.isEmpty) {
+    return str;
+  }
+  return str[0].toUpperCase() + str.substring(1).toLowerCase();
+}
+
+String capitalizeEachWord(String str) {
+  return str.split(' ').map((word) => capitalize(word)).join(' ');
 }
