@@ -41,8 +41,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           title: Text(data.profile.name),
           subtitle: Text(data.profile.serialNumber),
-          suffixIcon: FIcon(FAssets.icons.chevronRight),
-          onPress: () {},
+          // suffixIcon: FIcon(FAssets.icons.chevronRight),
+          // onPress: () {},
         ),
         const SizedBox(height: 20.0),
 
