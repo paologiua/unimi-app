@@ -35,13 +35,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
-          Text(
-            'Benvenuto, ${data.profile.name}!',
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+					RichText(
+						text: TextSpan(
+							style: const TextStyle(color: Colors.black),
+							children: [
+								const TextSpan(
+									text: 'Bentornato,\n', 
+									style: TextStyle(fontSize: 20),
+								),
+								TextSpan(
+									text: data.profile.name,
+									style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+								),
+							],
+						),
+					),
           const SizedBox(height: 20),
 
           // Sezione Menù
