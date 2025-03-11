@@ -5,7 +5,7 @@ import '../models/web_content.dart';
 
 part 'unimi_service.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 class UnimiService extends _$UnimiService {
   HeadlessInAppWebView? _headlessWebView;
   bool _isInitialized = false;
