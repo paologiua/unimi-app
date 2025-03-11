@@ -79,35 +79,36 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
     return Stack(
       children: [
-        SizedBox(
-          width: 300.0,
-          height: 300.0,
-          child: InAppWebView(
-            initialUrlRequest: URLRequest(
-              url: WebUri("https://unimia.unimi.it"),
-            ),
-            onWebViewCreated: (controller) {
-              ref.read(unimiRepositoryProvider.notifier).init(controller);
-            },
-            onLoadStart: (controller, url) {
-              setState(() => loading = true);
-            },
-            onLoadStop: (controller, url) {
-              controller.getHtml().then((String? html) {
-                setState(() {
-                  ref.read(unimiRepositoryProvider.notifier).setHtml(html);
-                  loading = false;
-                  if (url != null) {
-                    currentUrl = url.toString();
-                  }
-                });
-              });
-            },
-          ),
-        ),
+        // SizedBox(
+        //   width: 300.0,
+        //   height: 300.0,
+        //   child: InAppWebView(
+        //     initialUrlRequest: URLRequest(
+        //       url: WebUri("https://unimia.unimi.it"),
+        //     ),
+        //     onWebViewCreated: (controller) {
+        //       ref.read(unimiRepositoryProvider.notifier).init(controller);
+        //     },
+        //     onLoadStart: (controller, url) {
+        //       setState(() => loading = true);
+        //     },
+        //     onLoadStop: (controller, url) {
+        //       controller.getHtml().then((String? html) {
+        //         setState(() {
+        //           ref.read(unimiRepositoryProvider.notifier).setHtml(html);
+        //           loading = false;
+        //           if (url != null) {
+        //             currentUrl = url.toString();
+        //           }
+        //         });
+        //       });
+        //     },
+        //   ),
+        // ),
         if (loading)
-          const SplashScreen()
-        else if (currentUrl!.contains("https://cas.unimi.it/login"))
+          const LoginScreen()
+          //const SplashScreen()
+         else if (currentUrl!.contains("https://cas.unimi.it/login"))
           const LoginScreen()
         else if (currentUrl ==
             "https://unimia.unimi.it/portal/server.pt/community/unimia/207")

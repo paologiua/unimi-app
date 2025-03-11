@@ -6,6 +6,7 @@ import 'package:unimi_app/models/curriculum_data.dart';
 import 'package:unimi_app/models/last_exam.dart';
 import 'package:unimi_app/models/profile_data.dart';
 import 'package:unimi_app/models/student_data.dart';
+import 'package:unimi_app/services/unimi_service.dart';
 
 part 'unimi_repository.g.dart';
 
@@ -22,12 +23,12 @@ class UnimiRepository extends _$UnimiRepository {
     this.webViewController = webViewController;
   }
 
-  Future<dynamic> login(String username, String password) async {
-    webViewController.evaluateJavascript(source: """
-document.getElementById("username").value = "$username";
-document.getElementById("password").value = "$password";
-document.querySelector('input[type="submit"]').click();
-""");
+  Future<void> initialize() {
+    return ref.read(unimiServiceProvider.notifier).initialize();
+  }
+
+  Future<void> login(String username, String password) {
+    return ref.read(unimiServiceProvider.notifier).login(username, password);
   }
 
   void setHtml(String? html) {

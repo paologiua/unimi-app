@@ -6,7 +6,7 @@ part of 'unimi_repository.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$unimiRepositoryHash() => r'b8be65bf9d3dca9b0559b8037754155c61fc7007';
+String _$unimiRepositoryHash() => r'f8066aeff750c046219200b70f9dd4830f1a13cf';
 
 /// See also [UnimiRepository].
 @ProviderFor(UnimiRepository)

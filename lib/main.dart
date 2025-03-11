@@ -75,7 +75,7 @@ class UnimiApp extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routes: routes,
-      initialRoute: '/main',
+      initialRoute: '/splash',
     );
   }
 }

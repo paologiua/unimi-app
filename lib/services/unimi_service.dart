@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -9,6 +11,9 @@ part 'unimi_service.g.dart';
 class UnimiService extends _$UnimiService {
   HeadlessInAppWebView? _headlessWebView;
   bool _isInitialized = false;
+
+  Completer onLoadStartCompleter = Completer<void>();
+  Completer onLoadStopCompleter = Completer<void>();
 
   @override
   WebContent build() {
@@ -23,15 +28,25 @@ class UnimiService extends _$UnimiService {
 
     try {
       _headlessWebView = HeadlessInAppWebView(
+        initialUrlRequest: URLRequest(
+          url: WebUri("https://unimia.unimi.it"),
+        ),
         initialSettings: InAppWebViewSettings(
-          useShouldOverrideUrlLoading: true,
           javaScriptEnabled: true,
         ),
         onWebViewCreated: (controller) {
           debugPrint('HeadlessInAppWebView creata');
         },
+        onLoadStart: (controller, url) {
+          onLoadStartCompleter.complete();
+          onLoadStopCompleter = Completer<void>();
+        },
         onLoadStop: (controller, url) async {
-          _extractHtml(controller);
+          print('Caricamento completato: $url');
+          await _extractHtml(controller, url != null ? url.toString() : '');
+          if (!onLoadStopCompleter.isCompleted) {
+            onLoadStopCompleter.complete();
+          }
         },
         onReceivedError: (controller, request, error) {
           state = WebContent.error('Errore caricamento: ${error.description}');
@@ -39,8 +54,9 @@ class UnimiService extends _$UnimiService {
       );
 
       await _headlessWebView!.run();
+      await onLoadStopCompleter.future;
       _isInitialized = true;
-      
+      print('_isInitialized');
     } catch (e) {
       state = WebContent.error('Errore inizializzazione WebView: $e');
     }
@@ -52,7 +68,7 @@ class UnimiService extends _$UnimiService {
     }
 
     state = state.copyWith(isLoaded: false);
-    
+
     try {
       await _headlessWebView?.webViewController?.loadUrl(
         urlRequest: URLRequest(url: WebUri(url)),
@@ -68,7 +84,7 @@ class UnimiService extends _$UnimiService {
     }
 
     state = state.copyWith(isLoaded: false);
-    
+
     try {
       await _headlessWebView?.webViewController?.loadData(
         data: htmlContent,
@@ -80,14 +96,12 @@ class UnimiService extends _$UnimiService {
     }
   }
 
-  Future<void> _extractHtml(InAppWebViewController controller) async {
+  Future<void> _extractHtml(InAppWebViewController controller, String url) async {
     try {
-      final html = await controller.evaluateJavascript(
-        source: "document.documentElement.outerHTML",
-      );
-      
+      final html = await controller.getHtml();
+
       if (html is String) {
-        state = WebContent.loaded(html);
+        state = WebContent.loaded(html, url);
       }
     } catch (e) {
       state = WebContent.error('Errore estrazione HTML: $e');
@@ -98,9 +112,10 @@ class UnimiService extends _$UnimiService {
     if (!_isInitialized) {
       await initialize();
     }
-    
+
     try {
-      final result = await _headlessWebView?.webViewController?.evaluateJavascript(
+      final result =
+          await _headlessWebView?.webViewController?.evaluateJavascript(
         source: script,
       );
       return result?.toString();
@@ -116,5 +131,22 @@ class UnimiService extends _$UnimiService {
       _headlessWebView = null;
       _isInitialized = false;
     }
+  }
+
+  Future<void> login(String username, String password) async {
+    if (!state.url.contains("https://cas.unimi.it/login")) {
+      return Future.error("The current page is not the login page.");
+    }
+
+    await executeJavaScript("""
+      document.getElementById("username").value = "$username";
+      document.getElementById("password").value = "$password";
+      document.querySelector('input[type="submit"]').click();
+    """);
+    print('executeJavaScript');
+    await onLoadStartCompleter.future;
+    print('onLoadStartCompleter ${state.url}');
+    await onLoadStopCompleter.future;
+    print('onLoadStopCompleter ${state.url}');
   }
 }
