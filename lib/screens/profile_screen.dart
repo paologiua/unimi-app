@@ -4,13 +4,32 @@ import 'package:forui/forui.dart';
 import 'package:unimi_app/repository/unimi_repository.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.onScrollUpdate});
+
+	final Function(bool)? onScrollUpdate;
 
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+	final ScrollController _scrollController = ScrollController();
+
+	@override
+	void initState() {
+		super.initState();
+		_scrollController.addListener(() {
+			bool atTop = _scrollController.position.pixels <= 0;
+			if (widget.onScrollUpdate != null) widget.onScrollUpdate!(atTop);
+		});
+	}
+
+	@override
+	void dispose() {
+		_scrollController.dispose();
+		super.dispose();
+	}
+
   @override
   Widget build(BuildContext context) {
     final data = ref.read(unimiRepositoryProvider.notifier).getData();
@@ -32,7 +51,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       return abbreviation != null ? Text(abbreviation) : null;
     }
 
-    return Column(
+    return ListView(
+      controller: _scrollController,
+      padding: const EdgeInsets.all(0.0),
       children: [
         FTile(
           prefixIcon: FAvatar(
@@ -63,6 +84,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ],
         ),
         const SizedBox(height: 40.0),
+
+        const SizedBox(height: 1000.0),
       ],
     );
   }

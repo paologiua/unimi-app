@@ -22,6 +22,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
   String? currentUrl;
   bool loading = true;
+  bool isAtTop = true;
 
   @override
   Widget build(BuildContext context) {
@@ -32,15 +33,19 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           height: 25.0,
         ),
       ),
-      const FHeader(title: Text('Categories')),
-      const FHeader(
-        title: Text('Profilo'),
-        // actions: [
-        //   FHeaderAction(
-        //     icon: const Icon(Icons.more_horiz_outlined),
-        //     onPress: () {},
-        //   ),
-        // ],
+      FHeader(
+        title: AnimatedPadding(
+          duration: const Duration(milliseconds: 100),
+          padding: EdgeInsets.only(top: isAtTop ? 30.0 : 0.0),
+          child: const Text('Categories'),
+        ),
+      ),
+      FHeader(
+        title: AnimatedPadding(
+          duration: const Duration(milliseconds: 100),
+          padding: EdgeInsets.only(top: isAtTop ? 30.0 : 0.0),
+          child: const Text('Profilo'),
+        ),
       ),
     ];
 
@@ -50,7 +55,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [Text('Categories Placeholder')],
       ),
-      const ProfileScreen(),
+      ProfileScreen(onScrollUpdate: (atTop) => setState(() => isAtTop = atTop)),
     ];
 
     final Widget footer = FBottomNavigationBar(
