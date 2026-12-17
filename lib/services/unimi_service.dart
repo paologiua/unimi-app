@@ -38,8 +38,14 @@ class UnimiService extends _$UnimiService {
           debugPrint('HeadlessInAppWebView creata');
         },
         onLoadStart: (controller, url) {
-          onLoadStartCompleter.complete();
-          onLoadStopCompleter = Completer<void>();
+          if (!onLoadStartCompleter.isCompleted) {
+            onLoadStartCompleter.complete();
+          }
+          // Replace the stop completer only if it belongs to a finished load,
+          // so callers already awaiting it are not left hanging.
+          if (onLoadStopCompleter.isCompleted) {
+            onLoadStopCompleter = Completer<void>();
+          }
         },
         onLoadStop: (controller, url) async {
           print('Caricamento completato: $url');
@@ -137,6 +143,10 @@ class UnimiService extends _$UnimiService {
     if (!state.url.contains("https://cas.unimi.it/login")) {
       return Future.error("The current page is not the login page.");
     }
+
+    // Fresh completers so we wait for the navigation triggered by the submit.
+    onLoadStartCompleter = Completer<void>();
+    onLoadStopCompleter = Completer<void>();
 
     await executeJavaScript("""
       document.getElementById("username").value = "$username";

@@ -1,14 +1,11 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:unimi_app/repository/unimi_repository.dart';
 import 'package:unimi_app/screens/home_screen.dart';
 import 'package:unimi_app/screens/login_screen.dart';
 import 'package:unimi_app/screens/profile_screen.dart';
-import 'package:unimi_app/screens/splash_screen.dart';
+import 'package:unimi_app/services/unimi_service.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -20,8 +17,6 @@ class MainScreen extends ConsumerStatefulWidget {
 class _MainScreenState extends ConsumerState<MainScreen> {
   int pageNumber = 0;
 
-  String? currentUrl;
-  bool loading = true;
   bool isAtTop = true;
 
   @override
@@ -77,47 +72,30 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       ],
     );
 
-    return Stack(
-      children: [
-        // SizedBox(
-        //   width: 300.0,
-        //   height: 300.0,
-        //   child: InAppWebView(
-        //     initialUrlRequest: URLRequest(
-        //       url: WebUri("https://unimia.unimi.it"),
-        //     ),
-        //     onWebViewCreated: (controller) {
-        //       ref.read(unimiRepositoryProvider.notifier).init(controller);
-        //     },
-        //     onLoadStart: (controller, url) {
-        //       setState(() => loading = true);
-        //     },
-        //     onLoadStop: (controller, url) {
-        //       controller.getHtml().then((String? html) {
-        //         setState(() {
-        //           ref.read(unimiRepositoryProvider.notifier).setHtml(html);
-        //           loading = false;
-        //           if (url != null) {
-        //             currentUrl = url.toString();
-        //           }
-        //         });
-        //       });
-        //     },
-        //   ),
-        // ),
-        if (loading)
-          const LoginScreen()
-          //const SplashScreen()
-         else if (currentUrl!.contains("https://cas.unimi.it/login"))
-          const LoginScreen()
-        else if (currentUrl ==
-            "https://unimia.unimi.it/portal/server.pt/community/unimia/207")
-          FScaffold(
-            header: headers[pageNumber],
-            content: contents[pageNumber],
-            footer: footer,
-          ),
-      ],
+    final webContent = ref.watch(unimiServiceProvider);
+    final repository = ref.read(unimiRepositoryProvider.notifier);
+    if (repository.html != webContent.html) {
+      repository.setHtml(webContent.html);
+    }
+
+    if (webContent.url.contains("https://cas.unimi.it/login")) {
+      // Keyed on the page so that a reload (e.g. wrong credentials) recreates
+      // the screen and shows the error dialog.
+      return LoginScreen(key: ValueKey(webContent.html.hashCode));
+    }
+
+    if (webContent.url ==
+        "https://unimia.unimi.it/portal/server.pt/community/unimia/207") {
+      return FScaffold(
+        header: headers[pageNumber],
+        content: contents[pageNumber],
+        footer: footer,
+      );
+    }
+
+    return const Scaffold(
+      backgroundColor: Colors.white,
+      body: Center(child: CircularProgressIndicator()),
     );
   }
 }
