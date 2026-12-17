@@ -5,7 +5,8 @@ import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/features/shared/student_data_view.dart';
 import 'package:unimi_app/models/student_data.dart';
 
-/// Overview of the student's career: credits, average and study plan.
+/// Overview of the student's career: credits, average, transcript and
+/// study plan.
 class CareerScreen extends StatelessWidget {
   const CareerScreen({super.key});
 
@@ -23,8 +24,10 @@ class CareerScreen extends StatelessWidget {
       BentoRow(tiles: [
         BentoTile(
           child: StatCard(
-            value: formatAverage(career.votesAverage),
-            label: 'Media',
+            value: formatAverage(data.average),
+            label: data.hasWeightedAverage
+                ? 'Media ponderata · ${formatAverage(data.transcript.graduationBase)}/110'
+                : 'Media',
             icon: AppIcons.average,
             tint: colors.blue,
           ),
@@ -56,6 +59,13 @@ class CareerScreen extends StatelessWidget {
           ),
         ),
       ]),
+      QuickActionCard(
+        icon: AppIcons.exam,
+        title: 'Libretto',
+        subtitle: 'Voti, date e CFU degli esami',
+        tint: colors.emerald,
+        onPress: () => Navigator.of(context).pushNamed('/transcript'),
+      ),
       QuickActionCard(
         icon: AppIcons.curriculum,
         title: 'Piano di studi',

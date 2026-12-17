@@ -6,7 +6,7 @@ import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/student_data.dart';
 
 /// [UnimiDataSource] that logs in through the CAS form and scrapes the
-/// unimia portal home page.
+/// unimia portal home page and "Carriera" tab.
 class ScrapingUnimiDataSource implements UnimiDataSource {
   ScrapingUnimiDataSource({Future<CookieJar> Function()? cookieJarFactory})
       : _cookieJarFactory = cookieJarFactory ?? _persistentCookieJar;
@@ -16,6 +16,8 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
   static const serviceUrl = 'https://unimia.unimi.it/portal/server.pt';
   static const homeUrl =
       'https://unimia.unimi.it/portal/server.pt/community/unimia/207';
+  static const careerUrl =
+      'https://unimia.unimi.it/portal/server.pt/community/unimia/207/carriera/8997';
 
   final Future<CookieJar> Function() _cookieJarFactory;
   Future<UnimiHttpClient>? _client;
@@ -71,15 +73,20 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
 
   @override
   Future<StudentData> fetchStudentData() async {
-    var html = _cachedHomeHtml;
+    final cachedHome = _cachedHomeHtml;
     _cachedHomeHtml = null;
 
-    if (html == null) {
-      final response = await (await _http).get(homeUrl);
-      if (_isCasLogin(response.realUri)) throw const SessionExpiredException();
-      html = response.data ?? '';
-    }
-    return UnimiHtmlParser.parseStudentData(html);
+    final (home, career) = await (
+      cachedHome != null ? Future.value(cachedHome) : _getPage(homeUrl),
+      _getPage(careerUrl),
+    ).wait;
+    return UnimiHtmlParser.parseStudentData(home, careerHtml: career);
+  }
+
+  Future<String> _getPage(String url) async {
+    final response = await (await _http).get(url);
+    if (_isCasLogin(response.realUri)) throw const SessionExpiredException();
+    return response.data ?? '';
   }
 
   @override

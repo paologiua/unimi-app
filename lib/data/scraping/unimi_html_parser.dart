@@ -5,17 +5,60 @@ import 'package:unimi_app/models/curriculum_data.dart';
 import 'package:unimi_app/models/last_exam.dart';
 import 'package:unimi_app/models/profile_data.dart';
 import 'package:unimi_app/models/student_data.dart';
+import 'package:unimi_app/models/transcript.dart';
 
 /// Turns unimia HTML pages into domain models. Pure functions, no I/O.
 class UnimiHtmlParser {
   const UnimiHtmlParser._();
 
-  static StudentData parseStudentData(String html) {
+  /// [html] is the portal home page, [careerHtml] the "Carriera" tab.
+  static StudentData parseStudentData(String html, {String? careerHtml}) {
     final bs = BeautifulSoup(html);
     return StudentData(
       profile: parseProfile(bs),
       curriculum: parseCurriculum(bs),
       career: parseCareer(bs),
+      transcript:
+          careerHtml == null ? Transcript.empty : parseTranscript(careerHtml),
+    );
+  }
+
+  /// The table of recorded exams in the "Carriera" tab. Its footer holds the
+  /// official weighted average and the CFU total.
+  static Transcript parseTranscript(String html) {
+    final table =
+        BeautifulSoup(html).find('', selector: '#div_esami_studente table');
+    if (table == null) return Transcript.empty;
+
+    String clean(Bs4Element cell) =>
+        cell.getText().replaceAll(RegExp(r'\s+'), ' ').trim();
+    double? number(String text) => double.tryParse(text.replaceAll(',', '.'));
+
+    final exams = <RecordedExam>[];
+    for (final row in table.findAll('', selector: 'tbody > tr')) {
+      final cells = row.findAll('td').map(clean).toList();
+      if (cells.length < 5 || cells[0].isEmpty) continue;
+      exams.add(RecordedExam(
+        course: cells[0],
+        sector: cells[1],
+        vote: cells[2],
+        date: cells[3],
+        cfu: number(cells[4]) ?? 0,
+      ));
+    }
+
+    // Footer: label | (empty) | average | (empty) | CFU.
+    final footer = [
+      for (final cell
+          in table.find('', selector: 'tfoot > tr')?.findAll('td') ?? [])
+        if (number(clean(cell)) case final value?) value,
+    ];
+    return Transcript(
+      exams: exams,
+      weightedAverage: footer.isNotEmpty ? footer.first : 0,
+      totalCfu: footer.length > 1
+          ? footer[1]
+          : exams.fold(0, (sum, exam) => sum + exam.cfu),
     );
   }
 

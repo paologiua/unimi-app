@@ -21,7 +21,7 @@ class HomeHero extends StatelessWidget {
     final name = firstName(profile.name);
     final planned = plannedCfu(data.curriculum);
     final progress = planned > 0 ? career.totalCfu / planned : 0.0;
-    final average = formatAverage(career.votesAverage);
+    final average = formatAverage(data.average);
 
     return DecoratedBox(
       decoration: BoxDecoration(gradient: colors.heroGradient, borderRadius: _radius),

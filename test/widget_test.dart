@@ -38,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ciao, Mario'), findsOneWidget);
-    expect(find.text('28,50'), findsWidgets);
+    expect(find.text('28,20'), findsWidgets);
     expect(find.text('Algoritmi Avanzati'), findsOneWidget);
   });
 
@@ -49,6 +49,7 @@ void main() {
     await tester.tap(find.text('Carriera').last);
     await tester.pumpAndSettle();
     expect(find.text('42 / 45'), findsOneWidget);
+    expect(find.text('Media ponderata · 103,40/110'), findsOneWidget);
 
     await tester.tap(find.text('Profilo').last);
     await tester.pumpAndSettle();
@@ -59,6 +60,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Accedi'), findsOneWidget);
+  });
+
+  testWidgets('opens the transcript, most recent exam first', (tester) async {
+    await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Carriera').last);
+    await tester.pumpAndSettle();
+    // Scroll past the floating bottom bar too.
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Libretto'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 esami · 15 CFU · media 28,20'), findsOneWidget);
+    expect(find.text('30 e lode'), findsOneWidget);
+    expect(find.text('27'), findsOneWidget);
+    final latest = tester.getTopLeft(find.text('Algoritmi Avanzati')).dy;
+    final older = tester.getTopLeft(find.text('Basi di Dati')).dy;
+    expect(latest, lessThan(older));
   });
 
   testWidgets('builds in dark mode', (tester) async {

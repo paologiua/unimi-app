@@ -4,6 +4,7 @@ import 'package:unimi_app/models/curriculum_data.dart';
 import 'package:unimi_app/models/last_exam.dart';
 import 'package:unimi_app/models/profile_data.dart';
 import 'package:unimi_app/models/student_data.dart';
+import 'package:unimi_app/models/transcript.dart';
 
 /// In-memory [UnimiDataSource] with invented data, for tests.
 class FakeUnimiDataSource implements UnimiDataSource {
@@ -67,5 +68,23 @@ final sampleStudent = StudentData(
     lastRecordedExam: LastRecordedExam(
         course: 'ALGORITMI AVANZATI', date: '15-02-2026', vote: '30'),
     totalCfu: 42,
+  ),
+  transcript: const Transcript(
+    exams: [
+      RecordedExam(
+          course: 'BASI DI DATI',
+          sector: 'INF/01',
+          vote: '27',
+          date: '20-01-2026',
+          cfu: 9),
+      RecordedExam(
+          course: 'ALGORITMI AVANZATI',
+          sector: 'INF/01',
+          vote: '30L',
+          date: '15-02-2026',
+          cfu: 6),
+    ],
+    weightedAverage: 28.2,
+    totalCfu: 15,
   ),
 );
