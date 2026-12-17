@@ -11,6 +11,9 @@
 // Output never prints personal data: only URLs (tickets masked), status
 // codes, cookie names and element counts.
 
+// A command-line tool: printing is its output.
+// ignore_for_file: avoid_print
+
 import 'dart:io';
 
 import 'package:beautiful_soup_dart/beautiful_soup.dart';

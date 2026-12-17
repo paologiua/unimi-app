@@ -8,9 +8,7 @@ import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 /// and when it does, the cookie manager never sees the intermediate
 /// Set-Cookie headers (where the CAS ticket turns into a unimia session).
 class UnimiHttpClient {
-  UnimiHttpClient({required CookieJar cookieJar, Dio? dio})
-      : _cookieJar = cookieJar,
-        _dio = dio ?? Dio() {
+  UnimiHttpClient({required this._cookieJar, Dio? dio}) : _dio = dio ?? Dio() {
     _dio.options
       ..followRedirects = false
       ..validateStatus = ((status) => status != null && status < 500)
