@@ -74,10 +74,17 @@ void main() {
 
     await tester.tap(find.text('Carriera').last);
     await tester.pumpAndSettle();
-    // Scroll past the floating bottom bar too.
-    await tester.drag(find.byType(Scrollable).last, const Offset(0, -600));
+    // All tabs stay built in an IndexedStack: scroll the Career list itself.
+    final libretto = find.text('Libretto');
+    await tester.scrollUntilVisible(
+      libretto,
+      200,
+      scrollable: find
+          .ancestor(of: libretto, matching: find.byType(Scrollable))
+          .first,
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Libretto'));
+    await tester.tap(libretto);
     await tester.pumpAndSettle();
 
     expect(find.text('2 esami · 15 CFU · media 28,20'), findsOneWidget);
