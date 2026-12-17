@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:unimi_app/repository/unimi_repository.dart';
+import 'package:unimi_app/controllers/auth_controller.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -13,17 +13,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _caricaDati();
+    // Leave the splash once the saved session has been checked.
+    ref.listenManual(authControllerProvider, (_, auth) {
+      if (auth.isLoading) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.pushReplacementNamed(context, '/main');
+      });
+    }, fireImmediately: true);
   }
 
-  Future<void> _caricaDati() async {
-    await ref.read(unimiRepositoryProvider.notifier).initialize();
-    await Future.delayed(const Duration(seconds: 1)); // Simula il caricamento dati
-    if (mounted) {
-      Navigator.pushReplacementNamed(context, '/main');
-    }
-  }
-  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,7 +31,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset(
-              'assets/images/logo.png', 
+              'assets/images/logo.png',
               width: 150,
             ),
             const SizedBox(height: 50),

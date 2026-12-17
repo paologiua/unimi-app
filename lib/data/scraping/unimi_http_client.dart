@@ -1,0 +1,65 @@
+import 'package:cookie_jar/cookie_jar.dart';
+import 'package:dio/dio.dart';
+import 'package:dio_cookie_manager/dio_cookie_manager.dart';
+
+/// HTTP client for the unimia portal and the CAS login.
+///
+/// Redirects are followed by hand: dart:io only auto-follows GET redirects,
+/// and when it does, the cookie manager never sees the intermediate
+/// Set-Cookie headers (where the CAS ticket turns into a unimia session).
+class UnimiHttpClient {
+  UnimiHttpClient({required CookieJar cookieJar, Dio? dio})
+      : _cookieJar = cookieJar,
+        _dio = dio ?? Dio() {
+    _dio.options
+      ..followRedirects = false
+      ..validateStatus = ((status) => status != null && status < 500)
+      ..responseType = ResponseType.plain
+      ..connectTimeout = const Duration(seconds: 15)
+      ..receiveTimeout = const Duration(seconds: 30)
+      ..headers.addAll(const {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+            'AppleWebKit/605.1.15 (KHTML, like Gecko) '
+            'Version/18.0 Safari/605.1.15',
+        'Accept':
+            'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'it-IT,it;q=0.9',
+      });
+    _dio.interceptors.add(CookieManager(_cookieJar));
+  }
+
+  static const _maxRedirects = 15;
+
+  final CookieJar _cookieJar;
+  final Dio _dio;
+
+  Future<Response<String>> get(String url,
+          {Map<String, dynamic>? queryParameters}) =>
+      _follow(_dio.get<String>(url, queryParameters: queryParameters));
+
+  Future<Response<String>> postForm(String url, Map<String, String> fields,
+          {Map<String, String>? headers}) =>
+      _follow(_dio.post<String>(
+        url,
+        data: fields,
+        options: Options(
+          contentType: Headers.formUrlEncodedContentType,
+          headers: headers,
+        ),
+      ));
+
+  Future<void> clearCookies() => _cookieJar.deleteAll();
+
+  /// Follows 30x responses as GET requests, like a browser does.
+  Future<Response<String>> _follow(Future<Response<String>> first) async {
+    var response = await first;
+    for (var hops = 0; hops < _maxRedirects; hops++) {
+      final status = response.statusCode ?? 0;
+      final location = response.headers.value('location');
+      if (status < 300 || status >= 400 || location == null) return response;
+      response =
+          await _dio.get<String>(response.realUri.resolve(location).toString());
+    }
+    throw StateError('Too many redirects');
+  }
+}

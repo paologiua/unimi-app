@@ -1,9 +1,8 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:unimi_app/controllers/student_controller.dart';
 import 'package:unimi_app/models/student_data.dart';
-import 'package:unimi_app/repository/unimi_repository.dart';
+import 'package:unimi_app/screens/widgets/student_data_builder.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -13,43 +12,42 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  late StudentData data;
-
-  @override
-  void initState() {
-    super.initState();
-
-    data = ref.read(unimiRepositoryProvider.notifier).getData();
-    log(data.toString());
-  }
-
   Future<void> _onRefresh() async {
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      await ref.read(studentControllerProvider.notifier).refresh();
+    } catch (_) {
+      // The error is shown by StudentDataBuilder.
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    return StudentDataBuilder(builder: _buildContent);
+  }
+
+  Widget _buildContent(BuildContext context, StudentData data) {
     return RefreshIndicator(
       onRefresh: _onRefresh,
       triggerMode: RefreshIndicatorTriggerMode.anywhere,
       child: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
-					RichText(
-						text: TextSpan(
-							style: const TextStyle(color: Colors.black),
-							children: [
-								const TextSpan(
-									text: 'Bentornato,\n', 
-									style: TextStyle(fontSize: 20),
-								),
-								TextSpan(
-									text: data.profile.name,
-									style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
-								),
-							],
-						),
-					),
+          RichText(
+            text: TextSpan(
+              style: const TextStyle(color: Colors.black),
+              children: [
+                const TextSpan(
+                  text: 'Bentornato,\n',
+                  style: TextStyle(fontSize: 20),
+                ),
+                TextSpan(
+                  text: data.profile.name,
+                  style: const TextStyle(
+                      fontSize: 30, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 20),
 
           // Sezione Menù

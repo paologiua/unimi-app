@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import 'package:unimi_app/repository/unimi_repository.dart';
+import 'package:unimi_app/controllers/auth_controller.dart';
 import 'package:unimi_app/screens/home_screen.dart';
 import 'package:unimi_app/screens/login_screen.dart';
 import 'package:unimi_app/screens/profile_screen.dart';
-import 'package:unimi_app/services/unimi_service.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -72,20 +71,15 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       ],
     );
 
-    final webContent = ref.watch(unimiServiceProvider);
-    final repository = ref.read(unimiRepositoryProvider.notifier);
-    if (repository.html != webContent.html) {
-      repository.setHtml(webContent.html);
-    }
+    final auth = ref.watch(authControllerProvider);
+    ref.listen(authControllerProvider, (_, next) {
+      // Start again from the Home tab after a logout.
+      if (next.valueOrNull == AuthStatus.loggedOut) {
+        setState(() => pageNumber = 0);
+      }
+    });
 
-    if (webContent.url.contains("https://cas.unimi.it/login")) {
-      // Keyed on the page so that a reload (e.g. wrong credentials) recreates
-      // the screen and shows the error dialog.
-      return LoginScreen(key: ValueKey(webContent.html.hashCode));
-    }
-
-    if (webContent.url ==
-        "https://unimia.unimi.it/portal/server.pt/community/unimia/207") {
+    if (auth.valueOrNull == AuthStatus.loggedIn) {
       return FScaffold(
         header: headers[pageNumber],
         content: contents[pageNumber],
@@ -93,9 +87,13 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       );
     }
 
-    return const Scaffold(
-      backgroundColor: Colors.white,
-      body: Center(child: CircularProgressIndicator()),
-    );
+    if (auth.isLoading && !auth.hasValue) {
+      return const Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return const LoginScreen();
   }
 }

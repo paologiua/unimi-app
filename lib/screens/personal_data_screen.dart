@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:unimi_app/models/profile_data.dart';
-import 'package:unimi_app/repository/unimi_repository.dart';
+import 'package:unimi_app/screens/widgets/student_data_builder.dart';
 
 class PersonalDataScreen extends ConsumerStatefulWidget {
   const PersonalDataScreen({super.key});
@@ -14,9 +14,6 @@ class PersonalDataScreen extends ConsumerStatefulWidget {
 class _PersonalDataScreenState extends ConsumerState<PersonalDataScreen> {
   @override
   Widget build(BuildContext context) {
-    final ProfileData data =
-        ref.read(unimiRepositoryProvider.notifier).getProfileData();
-
     return FScaffold(
       header: FHeader(
         title: Row(
@@ -32,77 +29,83 @@ class _PersonalDataScreenState extends ConsumerState<PersonalDataScreen> {
           ],
         ),
       ),
-      content: ListView(
-        padding: const EdgeInsets.all(5.0),
-        children: [
-          FTileGroup(
-            label: const Text('Studente'),
-            children: [
-              FTile(
-                title: const Text('Nome e cognome'),
-                subtitle: Text(data.name),
-              ),
-              FTile(
-                title: const Text('Matricola'),
-                subtitle: Text(data.serialNumber),
-              ),
-              FTile(
-                title: const Text('Residenza'),
-                subtitle: Text(data.residence),
-              ),
-              FTile(
-                title: const Text('Domicilio'),
-                subtitle: Text(data.domicile),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20.0),
-          FTileGroup(
-            label: const Text('Iscrizione'),
-            children: [
-              FTile(
-                title: const Text('Tipo di corso'),
-                subtitle: Text(data.degreeType),
-              ),
-              FTile(
-                title: const Text('Corso'),
-                subtitle: Text(data.degree),
-              ),
-              FTile(
-                title: const Text('Anno'),
-                subtitle: Text(data.year.toString()),
-              ),
-              FTile(
-                title: const Text('Tipo di iscrizione'),
-                subtitle: Text(data.entryType),
-              ),
-              FTile(
-                title: const Text('Ultimo anno di iscrizione'),
-                subtitle: Text(data.lastEnrolmentYear),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20.0),
-          FTileGroup(
-            label: const Text('Contatti'),
-            children: [
-              FTile(
-                title: const Text('Email'),
-                subtitle: Text(data.email),
-              ),
-              FTile(
-                title: const Text('Numero di telefono (residenza)'),
-                subtitle: Text(data.residencePhoneNumber),
-              ),
-              FTile(
-                title: const Text('Numero di telefono (domicilio)'),
-                subtitle: Text(data.domicilePhoneNumber),
-              ),
-            ],
-          ),
-          const SizedBox(height: 40.0),
-        ],
+      content: StudentDataBuilder(
+        builder: (context, student) => _buildContent(student.profile),
       ),
+    );
+  }
+
+  Widget _buildContent(ProfileData data) {
+    return ListView(
+      padding: const EdgeInsets.all(5.0),
+      children: [
+        FTileGroup(
+          label: const Text('Studente'),
+          children: [
+            FTile(
+              title: const Text('Nome e cognome'),
+              subtitle: Text(data.name),
+            ),
+            FTile(
+              title: const Text('Matricola'),
+              subtitle: Text(data.serialNumber),
+            ),
+            FTile(
+              title: const Text('Residenza'),
+              subtitle: Text(data.residence),
+            ),
+            FTile(
+              title: const Text('Domicilio'),
+              subtitle: Text(data.domicile),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20.0),
+        FTileGroup(
+          label: const Text('Iscrizione'),
+          children: [
+            FTile(
+              title: const Text('Tipo di corso'),
+              subtitle: Text(data.degreeType),
+            ),
+            FTile(
+              title: const Text('Corso'),
+              subtitle: Text(data.degree),
+            ),
+            FTile(
+              title: const Text('Anno'),
+              subtitle: Text(data.year.toString()),
+            ),
+            FTile(
+              title: const Text('Tipo di iscrizione'),
+              subtitle: Text(data.entryType),
+            ),
+            FTile(
+              title: const Text('Ultimo anno di iscrizione'),
+              subtitle: Text(data.lastEnrolmentYear),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20.0),
+        FTileGroup(
+          label: const Text('Contatti'),
+          children: [
+            FTile(
+              title: const Text('Email'),
+              subtitle: Text(data.email),
+            ),
+            FTile(
+              title: const Text('Numero di telefono (residenza)'),
+              subtitle: Text(data.residencePhoneNumber),
+            ),
+            FTile(
+              title: const Text('Numero di telefono (domicilio)'),
+              subtitle: Text(data.domicilePhoneNumber),
+            ),
+          ],
+        ),
+        const SizedBox(height: 40.0),
+      ],
     );
   }
 }

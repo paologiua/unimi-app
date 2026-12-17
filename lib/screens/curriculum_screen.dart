@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:unimi_app/models/curriculum_data.dart';
-import 'package:unimi_app/repository/unimi_repository.dart';
+import 'package:unimi_app/screens/widgets/student_data_builder.dart';
 
 class CurriculumScreen extends ConsumerStatefulWidget {
   const CurriculumScreen({super.key});
@@ -14,9 +14,6 @@ class CurriculumScreen extends ConsumerStatefulWidget {
 class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
   @override
   Widget build(BuildContext context) {
-    final List<CurriculumData> data =
-        ref.read(unimiRepositoryProvider.notifier).getCurriculumData();
-
     return FScaffold(
       header: FHeader(
         title: Row(
@@ -32,28 +29,34 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
           ],
         ),
       ),
-      content: ListView(
-        padding: const EdgeInsets.all(5.0),
-        children: [
-          FTileGroup(
-            children: [
-              for (var course in data)
-                FTile(
-                  prefixIcon: FAvatar(
-                    image: const NetworkImage(''),
-                    fallback: Text(
-                      '${course.cfu} cfu',
-                      style: const TextStyle(fontSize: 11.0),
-                    ),
-                  ),
-                  title: Text(course.course),
-                  subtitle: Text(course.code),
-                ),
-            ],
-          ),
-          const SizedBox(height: 40.0),
-        ],
+      content: StudentDataBuilder(
+        builder: (context, student) => _buildContent(student.curriculum),
       ),
+    );
+  }
+
+  Widget _buildContent(List<CurriculumData> data) {
+    return ListView(
+      padding: const EdgeInsets.all(5.0),
+      children: [
+        FTileGroup(
+          children: [
+            for (var course in data)
+              FTile(
+                prefixIcon: FAvatar(
+                  image: const NetworkImage(''),
+                  fallback: Text(
+                    '${course.cfu} cfu',
+                    style: const TextStyle(fontSize: 11.0),
+                  ),
+                ),
+                title: Text(course.course),
+                subtitle: Text(course.code),
+              ),
+          ],
+        ),
+        const SizedBox(height: 40.0),
+      ],
     );
   }
 }
