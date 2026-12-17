@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:unimi_app/data/scraping/unimi_html_parser.dart';
 import 'package:unimi_app/data/scraping/unimi_http_client.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
+import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/student_data.dart';
 
@@ -27,6 +28,11 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
       'https://www.unimi.it/it/archivio-avvisi?field_rel_profilo_target_id=11';
   static const careerUrl =
       'https://unimia.unimi.it/portal/server.pt/community/unimia/207/carriera/8997';
+
+  /// "Esami in piano di studio" of the exam registration service, reached
+  /// through the single sign-on of the CAS login.
+  static const planExamsUrl =
+      'https://studente.unimi.it/foIscrizioneEsami/esamiPack/EsamiNonSostenutiInPianoPage';
 
   final Future<CookieJar> Function() _cookieJarFactory;
   final Dio? _dio;
@@ -162,6 +168,98 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
       throw StateError('Notice page returned ${response.statusCode}');
     }
     return UnimiHtmlParser.parseNoticeDetail(response.data ?? '');
+  }
+
+  @override
+  Future<List<PlanExam>> fetchPlanExams() async {
+    final list = await _getExamPage(Uri.parse(planExamsUrl));
+    final exams = <PlanExam>[];
+    // One page at a time: the site serves the pages of a session in order.
+    for (final (exam, link) in UnimiHtmlParser.parsePlanExams(list.html)) {
+      final page = await _getExamPage(list.uri.resolve(link));
+      final (:sessions, detailLinks: _) = UnimiHtmlParser.parseExamSessions(
+        page.html,
+      );
+      exams.add(exam.withSessions(sessions));
+    }
+    return exams;
+  }
+
+  @override
+  Future<List<ExamSession>> fetchExamSessions(String examCode) async {
+    final list = await _getExamPage(Uri.parse(planExamsUrl));
+    final link = UnimiHtmlParser.parsePlanExams(list.html)
+        .where((row) => row.$1.code == examCode)
+        .firstOrNull
+        ?.$2;
+    if (link == null) return const [];
+
+    final page = await _getExamPage(list.uri.resolve(link));
+    final (:sessions, :detailLinks) = UnimiHtmlParser.parseExamSessions(
+      page.html,
+    );
+    return [
+      for (final (i, session) in sessions.indexed)
+        await _withDetail(session, page.uri, detailLinks[i]),
+    ];
+  }
+
+  /// [session] with its "Ulteriori informazioni" box, loaded like the site's
+  /// own script does. Without details if they can't be loaded.
+  Future<ExamSession> _withDetail(
+    ExamSession session,
+    Uri pageUri,
+    String? link,
+  ) async {
+    if (link == null) return session;
+    final uri = pageUri.resolve(link);
+    _checkReadOnly(uri);
+    try {
+      final response = await (await _http).get(
+        uri.toString(),
+        headers: {
+          'Wicket-Ajax': 'true',
+          'Wicket-Ajax-BaseURL': pageUri.toString().replaceFirst(
+            'https://studente.unimi.it/foIscrizioneEsami/',
+            '',
+          ),
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'text/xml, application/xml, */*; q=0.01',
+        },
+      );
+      return UnimiHtmlParser.parseExamSessionDetail(
+        response.data ?? '',
+        session,
+      );
+    } catch (_) {
+      return session;
+    }
+  }
+
+  Future<({Uri uri, String html})> _getExamPage(Uri uri) async {
+    _checkReadOnly(uri);
+    final response = await (await _http).get(uri.toString());
+    if (_isCasLogin(response.realUri)) throw const SessionExpiredException();
+    if ((response.statusCode ?? 0) >= 400) {
+      throw StateError('Exam page returned ${response.statusCode}');
+    }
+    return (uri: response.realUri, html: response.data ?? '');
+  }
+
+  /// The app only reads the exam registration service: any request outside
+  /// it, or that could register for a session or submit a form, is refused.
+  static void _checkReadOnly(Uri uri) {
+    final url = uri.toString();
+    final allowed =
+        uri.scheme == 'https' &&
+        uri.host == 'studente.unimi.it' &&
+        uri.path.startsWith('/foIscrizioneEsami/') &&
+        !url.contains('selezionaAppello') &&
+        !url.contains('IFormSubmitListener') &&
+        !url.toLowerCase().contains('conferma');
+    if (!allowed) {
+      throw ArgumentError.value(url, 'url', 'Not a read-only exam page');
+    }
   }
 
   @override

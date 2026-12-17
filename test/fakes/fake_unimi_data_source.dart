@@ -2,6 +2,7 @@ import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/career_data.dart';
 import 'package:unimi_app/models/curriculum_data.dart';
 import 'package:unimi_app/models/exam_booking.dart';
+import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/fees.dart';
 import 'package:unimi_app/models/last_exam.dart';
 import 'package:unimi_app/models/notice.dart';
@@ -63,9 +64,66 @@ class FakeUnimiDataSource implements UnimiDataSource {
     );
   }
 
+  /// What [fetchPlanExams] returns.
+  List<PlanExam> planExams = samplePlanExams;
+
+  /// Codes passed to [fetchExamSessions].
+  final fetchedSessions = <String>[];
+
+  @override
+  Future<List<PlanExam>> fetchPlanExams() async {
+    if (sessionExpired) throw const SessionExpiredException();
+    return planExams;
+  }
+
+  @override
+  Future<List<ExamSession>> fetchExamSessions(String examCode) async {
+    fetchedSessions.add(examCode);
+    final exam = planExams.where((e) => e.code == examCode).firstOrNull;
+    return [
+      for (final session in exam?.sessions ?? const <ExamSession>[])
+        session.withDetail(
+          opensOn: '01/12/2026',
+          closesOn: '01/01/2027',
+          time: '14:30',
+          place: 'Aula Magna',
+          type: 'Appello',
+          closedReason: session.canRegister
+              ? ''
+              : "L'appello non è aperto alle iscrizioni in questo momento.",
+        ),
+    ];
+  }
+
   @override
   Future<void> logout() async => hasSavedSession = false;
 }
+
+const samplePlanExams = [
+  PlanExam(
+    code: 'F1X01',
+    name: 'ALGORITMI AVANZATI',
+    credits: '6',
+    sessions: [
+      ExamSession(
+        date: '08/01/2099',
+        kind: 'ORALE',
+        president: 'BIANCHI LUCA',
+        canRegister: true,
+      ),
+      ExamSession(date: '29/03/2099', kind: 'ORALE', president: 'BIANCHI LUCA'),
+    ],
+  ),
+  PlanExam(
+    code: 'F1X02',
+    name: 'SISTEMI DISTRIBUITI',
+    credits: '6',
+    sessions: [
+      ExamSession(date: '30/03/2099', kind: 'SCRITTO', president: 'VERDI ANNA'),
+    ],
+  ),
+  PlanExam(code: 'F1X03', name: 'CRITTOGRAFIA', credits: '3'),
+];
 
 final sampleStudent = StudentData(
   profile: ProfileData(

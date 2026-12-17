@@ -36,6 +36,7 @@ abstract final class AppIcons {
   static const IconData notice = RemixIcons.megaphone_line;
   static const IconData event = RemixIcons.flask_line;
   static const IconData booking = RemixIcons.calendar_event_line;
+  static const IconData examSessions = RemixIcons.calendar_todo_line;
   static const IconData time = RemixIcons.time_line;
   static const IconData badge = RemixIcons.bank_card_line;
   static const IconData alert = RemixIcons.alarm_warning_line;

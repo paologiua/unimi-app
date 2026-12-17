@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unimi_app/data/scraping/scraping_unimi_data_source.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
 
+import 'exam_sessions_fixtures.dart';
 import 'unimi_html_parser_test.dart'
     show bookingsHtml, careerHtml, homeHtml, noticeHtml, noticeListHtml;
 
@@ -16,6 +17,7 @@ class _FakeAdapter implements HttpClientAdapter {
 
   final ResponseBody Function(Uri uri) respond;
   final requested = <Uri>[];
+  final headers = <Uri, Map<String, dynamic>>{};
 
   @override
   Future<ResponseBody> fetch(
@@ -24,6 +26,7 @@ class _FakeAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requested.add(options.uri);
+    headers[options.uri] = options.headers;
     return respond(options.uri);
   }
 
@@ -36,6 +39,14 @@ ResponseBody _page(String html) => ResponseBody.fromString(
   200,
   headers: {
     Headers.contentTypeHeader: ['text/html; charset=utf-8'],
+  },
+);
+
+ResponseBody _redirect(String location) => ResponseBody.fromBytes(
+  utf8.encode(''),
+  302,
+  headers: {
+    'location': [location],
   },
 );
 
@@ -141,5 +152,107 @@ void main() {
       _source(adapter).fetchStudentData(),
       throwsA(isA<SessionExpiredException>()),
     );
+  });
+
+  group('exam sessions', () {
+    const exams = ScrapingUnimiDataSource.planExamsUrl;
+    const base = 'https://studente.unimi.it/foIscrizioneEsami/';
+
+    ResponseBody site(Uri uri) {
+      final url = uri.toString();
+      if (url == exams) return _redirect('$exams?2');
+      if (url == '$exams?2') return _page(planExamsHtml);
+      if (url.contains('rows-1-cells-4')) {
+        return _redirect('${base}iscrizioneAppelloPack/SelezioneAppelloPage?3');
+      }
+      if (url.contains('rows-2-cells-4')) return _page(noSessionsHtml);
+      if (url.endsWith('SelezioneAppelloPage?3')) {
+        return _page(examSessionsHtml);
+      }
+      if (url.contains('appelli-0-detailLink')) {
+        return _page(openSessionDetailXml);
+      }
+      if (url.contains('appelli-1-detailLink')) {
+        return _page(closedSessionDetailXml);
+      }
+      throw DioException(requestOptions: RequestOptions(path: url));
+    }
+
+    test('lists the exams of the plan with their sessions', () async {
+      final adapter = _FakeAdapter(site);
+      final list = await _source(adapter).fetchPlanExams();
+
+      expect(list.map((e) => [e.code, e.sessions.length, e.canRegister]), [
+        ['F1X01', 2, true],
+        ['F1X03', 0, false],
+      ]);
+      expect(
+        adapter.requested.map((u) => u.toString()),
+        isNot(contains(contains('detailLink'))),
+      );
+    });
+
+    test('loads the details of the sessions of an exam', () async {
+      final adapter = _FakeAdapter(site);
+      final sessions = await _source(adapter).fetchExamSessions('F1X01');
+
+      expect(sessions.map((s) => [s.date, s.time, s.closesOn]), [
+        ['08/01/2027', '09:30', '01/01/2027'],
+        ['29/03/2027', '14:30', '23/03/2027'],
+      ]);
+      final detail = adapter.requested.firstWhere(
+        (u) => u.toString().contains('appelli-0-detailLink'),
+      );
+      expect(adapter.headers[detail]?['Wicket-Ajax'], 'true');
+      expect(
+        adapter.headers[detail]?['Wicket-Ajax-BaseURL'],
+        'iscrizioneAppelloPack/SelezioneAppelloPage?3',
+      );
+    });
+
+    test('never opens a registration link', () async {
+      final adapter = _FakeAdapter(site);
+      final source = _source(adapter);
+      await source.fetchPlanExams();
+      await source.fetchExamSessions('F1X01');
+      await source.fetchExamSessions('F1X03');
+
+      for (final uri in adapter.requested) {
+        expect(uri.toString(), isNot(contains('selezionaAppello')));
+        expect(uri.toString(), isNot(contains('IFormSubmitListener')));
+        expect(uri.host, 'studente.unimi.it');
+      }
+    });
+
+    test('keeps the sessions if their details fail', () async {
+      final adapter = _FakeAdapter((uri) {
+        if (uri.toString().contains('detailLink')) {
+          throw DioException(requestOptions: RequestOptions(path: '$uri'));
+        }
+        return site(uri);
+      });
+      final sessions = await _source(adapter).fetchExamSessions('F1X01');
+      expect(sessions.map((s) => [s.date, s.time]), [
+        ['08/01/2027', ''],
+        ['29/03/2027', ''],
+      ]);
+    });
+
+    test('reports an expired single sign-on', () async {
+      final adapter = _FakeAdapter(
+        (uri) => uri.host == 'cas.unimi.it'
+            ? _page('<form id="fm1"></form>')
+            : _redirectToCas(),
+      );
+      await expectLater(
+        _source(adapter).fetchPlanExams(),
+        throwsA(isA<SessionExpiredException>()),
+      );
+    });
+
+    test('returns nothing for an exam not in the plan', () async {
+      final adapter = _FakeAdapter(site);
+      expect(await _source(adapter).fetchExamSessions('NOPE'), isEmpty);
+    });
   });
 }

@@ -35,7 +35,14 @@ class UnimiHttpClient {
   Future<Response<String>> get(
     String url, {
     Map<String, dynamic>? queryParameters,
-  }) => _follow(_dio.get<String>(url, queryParameters: queryParameters));
+    Map<String, String>? headers,
+  }) => _follow(
+    _dio.get<String>(
+      url,
+      queryParameters: queryParameters,
+      options: headers == null ? null : Options(headers: headers),
+    ),
+  );
 
   Future<Response<String>> postForm(
     String url,

@@ -3,6 +3,7 @@ import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/career_data.dart';
 import 'package:unimi_app/models/curriculum_data.dart';
 import 'package:unimi_app/models/exam_booking.dart';
+import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/fees.dart';
 import 'package:unimi_app/models/last_exam.dart';
 import 'package:unimi_app/models/notice.dart';
@@ -293,6 +294,114 @@ class UnimiHtmlParser {
       );
     }
     return notices;
+  }
+
+  // Exam registration service on studente.unimi.it.
+
+  /// The exams of the study plan not passed yet ("Esami in piano di
+  /// studio"), each with the link to its sessions, relative to the page.
+  static List<(PlanExam, String)> parsePlanExams(String html) => [
+    for (final row in BeautifulSoup(html).findAll('tr'))
+      if (row.findAll('td') case [
+        final code,
+        final name,
+        final credits,
+        final action,
+        ...,
+      ])
+        if (action.find('a')?.attributes['href'] case final link?)
+          (
+            PlanExam(
+              code: _text(code).replaceFirst(RegExp(r'-$'), ''),
+              name: _text(name),
+              credits: _text(credits),
+            ),
+            link,
+          ),
+  ];
+
+  /// The sessions of an exam ("Selezione appello") and, for each, the link
+  /// that loads its details. The registration links are never returned:
+  /// only whether they are there.
+  static ({List<ExamSession> sessions, List<String?> detailLinks})
+  parseExamSessions(String html) {
+    final bs = BeautifulSoup(html);
+    final exam = _text(bs.find('h4')).toUpperCase();
+    final detailLinks = {
+      for (final m in RegExp(
+        r'"u":"([^"]*appelli-(\d+)-detailLink)"',
+      ).allMatches(html))
+        int.parse(m.group(2)!): m.group(1)!,
+    };
+
+    final sessions = <ExamSession>[];
+    for (final panel in bs.findAll('', selector: '.panel')) {
+      final spans =
+          panel.find('', selector: '.panel-title')?.findAll('span') ?? [];
+      if (spans.length < 2) continue;
+
+      // "SCRITTO ALGORITHMS FOR MASSIVE DATASETS PRESIDENTE ROSSI MARIO"
+      final title = _text(spans[0]);
+      final presidentAt = title.lastIndexOf(' PRESIDENTE ');
+      final head = presidentAt < 0 ? title : title.substring(0, presidentAt);
+      final examAt = exam.isEmpty ? -1 : head.toUpperCase().indexOf(exam);
+      // Open sessions have a link, the others a disabled <span>.
+      final register = panel.find('', selector: 'a.btn-primary');
+      final href = register?.attributes['href'] ?? '';
+      sessions.add(
+        ExamSession(
+          date: _date.firstMatch(_text(spans[1]))?.group(0) ?? '',
+          kind: examAt > 0
+              ? head.substring(0, examAt).trim()
+              : head.split(' ').first,
+          president: presidentAt < 0
+              ? ''
+              : title.substring(presidentAt + ' PRESIDENTE '.length).trim(),
+          canRegister: href.isNotEmpty && !href.startsWith('javascript'),
+        ),
+      );
+    }
+    return (
+      sessions: sessions,
+      detailLinks: [for (var i = 0; i < sessions.length; i++) detailLinks[i]],
+    );
+  }
+
+  /// [session] completed with its "Ulteriori informazioni" box, which the
+  /// site sends as a Wicket Ajax response.
+  static ExamSession parseExamSessionDetail(String xml, ExamSession session) {
+    final fragment = RegExp(
+      r'<!\[CDATA\[(.*?)\]\]>',
+      dotAll: true,
+    ).allMatches(xml).map((m) => m.group(1)).join();
+    bool isCell(Bs4Element div) =>
+        (div.attributes['class'] ?? '').contains('col-md-');
+    // The innermost columns: "Apertura: 01/02/2027", "Orario: 14:30"...
+    final cells = [
+      for (final div in BeautifulSoup(fragment).findAll('div'))
+        if (isCell(div) && !div.findAll('div').any(isCell)) _text(div),
+    ];
+    final label = RegExp(r'^([^:]+):\s*(.*)$');
+    final fields = <String, String>{};
+    for (final (i, cell) in cells.indexed) {
+      final match = label.firstMatch(cell);
+      if (match == null) continue;
+      var value = match.group(2)!;
+      // "Iscrizione non possibile per:" has its reason in the next column.
+      final next = cells.elementAtOrNull(i + 1);
+      if (value.isEmpty && next != null && !label.hasMatch(next)) value = next;
+      fields[match.group(1)!.trim()] = value;
+    }
+    return session.withDetail(
+      kind: fields['Sostenimento'],
+      president: fields['Presidente'],
+      opensOn: fields['Apertura'],
+      closesOn: fields['Chiusura'],
+      time: fields['Orario'],
+      place: fields['Luogo'],
+      type: fields['Tipo Appello'],
+      closedReason: fields['Iscrizione non possibile per'],
+    );
   }
 
   /// The full text of a notice page on www.unimi.it (a Drupal site): title,

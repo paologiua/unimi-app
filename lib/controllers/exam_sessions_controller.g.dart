@@ -1,0 +1,183 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'exam_sessions_controller.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+String _$planExamsHash() => r'b8470ba43e2fa0eb96c7b02d5a42fe43ca13c536';
+
+/// The exams of the study plan still to take, with their sessions.
+///
+/// Copied from [planExams].
+@ProviderFor(planExams)
+final planExamsProvider = AutoDisposeFutureProvider<List<PlanExam>>.internal(
+  planExams,
+  name: r'planExamsProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$planExamsHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef PlanExamsRef = AutoDisposeFutureProviderRef<List<PlanExam>>;
+String _$examSessionsHash() => r'40af36a4def5e32602162205e7aed193bbd0dcbb';
+
+/// Copied from Dart SDK
+class _SystemHash {
+  _SystemHash._();
+
+  static int combine(int hash, int value) {
+    // ignore: parameter_assignments
+    hash = 0x1fffffff & (hash + value);
+    // ignore: parameter_assignments
+    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
+    return hash ^ (hash >> 6);
+  }
+
+  static int finish(int hash) {
+    // ignore: parameter_assignments
+    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
+    // ignore: parameter_assignments
+    hash = hash ^ (hash >> 11);
+    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
+  }
+}
+
+/// The sessions of one exam, with registration window, time and place.
+///
+/// Copied from [examSessions].
+@ProviderFor(examSessions)
+const examSessionsProvider = ExamSessionsFamily();
+
+/// The sessions of one exam, with registration window, time and place.
+///
+/// Copied from [examSessions].
+class ExamSessionsFamily extends Family<AsyncValue<List<ExamSession>>> {
+  /// The sessions of one exam, with registration window, time and place.
+  ///
+  /// Copied from [examSessions].
+  const ExamSessionsFamily();
+
+  /// The sessions of one exam, with registration window, time and place.
+  ///
+  /// Copied from [examSessions].
+  ExamSessionsProvider call(String examCode) {
+    return ExamSessionsProvider(examCode);
+  }
+
+  @override
+  ExamSessionsProvider getProviderOverride(
+    covariant ExamSessionsProvider provider,
+  ) {
+    return call(provider.examCode);
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'examSessionsProvider';
+}
+
+/// The sessions of one exam, with registration window, time and place.
+///
+/// Copied from [examSessions].
+class ExamSessionsProvider
+    extends AutoDisposeFutureProvider<List<ExamSession>> {
+  /// The sessions of one exam, with registration window, time and place.
+  ///
+  /// Copied from [examSessions].
+  ExamSessionsProvider(String examCode)
+    : this._internal(
+        (ref) => examSessions(ref as ExamSessionsRef, examCode),
+        from: examSessionsProvider,
+        name: r'examSessionsProvider',
+        debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+            ? null
+            : _$examSessionsHash,
+        dependencies: ExamSessionsFamily._dependencies,
+        allTransitiveDependencies:
+            ExamSessionsFamily._allTransitiveDependencies,
+        examCode: examCode,
+      );
+
+  ExamSessionsProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.examCode,
+  }) : super.internal();
+
+  final String examCode;
+
+  @override
+  Override overrideWith(
+    FutureOr<List<ExamSession>> Function(ExamSessionsRef provider) create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: ExamSessionsProvider._internal(
+        (ref) => create(ref as ExamSessionsRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        examCode: examCode,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<List<ExamSession>> createElement() {
+    return _ExamSessionsProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ExamSessionsProvider && other.examCode == examCode;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, examCode.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+mixin ExamSessionsRef on AutoDisposeFutureProviderRef<List<ExamSession>> {
+  /// The parameter `examCode` of this provider.
+  String get examCode;
+}
+
+class _ExamSessionsProviderElement
+    extends AutoDisposeFutureProviderElement<List<ExamSession>>
+    with ExamSessionsRef {
+  _ExamSessionsProviderElement(super.provider);
+
+  @override
+  String get examCode => (origin as ExamSessionsProvider).examCode;
+}
+
+// ignore_for_file: type=lint
+// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

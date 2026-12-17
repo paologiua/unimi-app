@@ -1,3 +1,4 @@
+import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/student_data.dart';
 
@@ -19,6 +20,15 @@ abstract interface class UnimiDataSource {
   /// The full text of a notice. [url] must be a page on https://www.unimi.it.
   /// Throws [ArgumentError] for any other URL.
   Future<NoticeDetail> fetchNotice(String url);
+
+  /// The exams of the study plan not passed yet, with their sessions.
+  /// Read only: never registers for a session.
+  /// Throws [SessionExpiredException] if the user must log in again.
+  Future<List<PlanExam>> fetchPlanExams();
+
+  /// The sessions of the exam with [examCode], with their details
+  /// (registration window, time, place). Empty if the exam isn't found.
+  Future<List<ExamSession>> fetchExamSessions(String examCode);
 
   Future<void> logout();
 }

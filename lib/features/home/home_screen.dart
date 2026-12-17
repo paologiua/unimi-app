@@ -68,6 +68,14 @@ class HomeScreen extends StatelessWidget {
       const SizedBox(height: AppSpacing.xl),
       const SectionHeader('Scorciatoie'),
       QuickActionCard(
+        icon: AppIcons.examSessions,
+        title: 'Appelli',
+        subtitle: 'Date degli esami da sostenere',
+        tint: colors.blue,
+        onPress: () => Navigator.of(context).pushNamed('/plan-exams'),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      QuickActionCard(
         icon: AppIcons.curriculum,
         title: 'Piano di studi',
         subtitle: '${data.curriculum.length} insegnamenti',

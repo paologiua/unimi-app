@@ -233,6 +233,37 @@ void main() {
     expect(find.text('Impossibile aprire il link'), findsOneWidget);
   });
 
+  testWidgets('lists the exams to take and their sessions', (tester) async {
+    final links = FakeLinkOpener();
+    final source = FakeUnimiDataSource(hasSavedSession: true);
+    await tester.pumpWidget(app(source, links: links));
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Appelli'));
+
+    expect(find.text('Iscrizioni aperte'), findsOneWidget);
+    expect(find.text('Prossimi appelli'), findsOneWidget);
+    expect(find.text('Senza appelli'), findsOneWidget);
+    expect(find.text('Aperte'), findsOneWidget);
+    expect(find.text('08/01/2099 · Orale · 2 appelli'), findsOneWidget);
+    expect(find.text('Nessun appello disponibile'), findsOneWidget);
+
+    await tester.tap(find.text('Algoritmi Avanzati'));
+    await tester.pumpAndSettle();
+
+    expect(source.fetchedSessions, ['F1X01']);
+    expect(find.text('6 CFU · F1X01'), findsOneWidget);
+    expect(find.text('Iscrizioni aperte fino al 01/01/2027'), findsOneWidget);
+    expect(find.text('Orale · ore 14:30 · Aula Magna'), findsNWidgets(2));
+    expect(find.text('Presidente: Bianchi Luca'), findsNWidgets(2));
+
+    await tester.ensureVisible(find.text('Iscriviti sul sito'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Iscriviti sul sito'));
+    await tester.pumpAndSettle();
+    expect(links.opened, ['https://studente.unimi.it/foIscrizioneEsami/']);
+  });
+
   testWidgets('shows study regime and badge in the personal data', (
     tester,
   ) async {
