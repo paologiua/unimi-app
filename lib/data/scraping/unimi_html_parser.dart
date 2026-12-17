@@ -2,6 +2,7 @@ import 'package:beautiful_soup_dart/beautiful_soup.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/career_data.dart';
 import 'package:unimi_app/models/curriculum_data.dart';
+import 'package:unimi_app/models/confirmed_registration.dart';
 import 'package:unimi_app/models/exam_booking.dart';
 import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/fees.dart';
@@ -364,6 +365,59 @@ class UnimiHtmlParser {
     return (
       sessions: sessions,
       detailLinks: [for (var i = 0; i < sessions.length; i++) detailLinks[i]],
+    );
+  }
+
+  /// The confirmed exam registrations ("Iscrizioni confermate agli esami"),
+  /// each with the link to its summary ("Rivedi i dettagli").
+  static List<(ConfirmedRegistration, String)> parseConfirmedRegistrations(
+    String html,
+  ) => [
+    for (final row in BeautifulSoup(html).findAll('tr'))
+      if (row.findAll('td') case [
+        final code,
+        final course,
+        final date,
+        final credits,
+        final action,
+        ...,
+      ])
+        if (action.find('a')?.attributes['href'] case final link?)
+          (
+            ConfirmedRegistration(
+              code: _text(code).replaceFirst(RegExp(r'-$'), ''),
+              course: _text(course),
+              date: _date.firstMatch(_text(date))?.group(0) ?? '',
+              credits: _text(credits),
+            ),
+            link,
+          ),
+  ];
+
+  /// [registration] completed with its summary ("Riepilogo Iscrizione
+  /// Appello"): a label and a value per field.
+  static ConfirmedRegistration parseRegistrationSummary(
+    String html,
+    ConfirmedRegistration registration,
+  ) {
+    final bs = BeautifulSoup(html);
+    final fields = {
+      for (final group in bs.findAll('', selector: '.form-group'))
+        if (group.find('label') case final label?)
+          _text(label): _text(group.find('div')),
+    };
+    // "17/12/2026 09:30"
+    final when = fields['Data e ora'] ?? '';
+    return registration.withSummary(
+      date: _date.firstMatch(when)?.group(0),
+      time: RegExp(r'\b\d{1,2}:\d{2}\b').firstMatch(when)?.group(0),
+      credits: fields['CFU'],
+      kind: fields['Tipo sostenimento'],
+      type: fields['Tipo appello'],
+      president: fields['Presidente'],
+      place: fields['Luogo'],
+      position: fields['Progressivo iscrizione'],
+      confirmationCode: _text(bs.find('h4')),
     );
   }
 

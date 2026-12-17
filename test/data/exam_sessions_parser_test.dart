@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unimi_app/data/scraping/unimi_html_parser.dart';
 import 'package:unimi_app/features/exam_sessions/exam_sessions_screen.dart';
+import 'package:unimi_app/models/confirmed_registration.dart';
 import 'package:unimi_app/models/exam_session.dart';
 
 import 'exam_sessions_fixtures.dart';
@@ -125,5 +126,47 @@ void main() {
     );
     expect(exam.nextSession(today: DateTime(2026, 12, 17))?.date, '08/01/2027');
     expect(exam.nextSession(today: DateTime(2027, 2)), isNull);
+  });
+
+  test('reads the confirmed registrations and their links', () {
+    final rows = UnimiHtmlParser.parseConfirmedRegistrations(
+      confirmedRegistrationsHtml,
+    );
+    expect(rows.map((r) => [r.$1.code, r.$1.course, r.$1.date, r.$1.credits]), [
+      ['F1X04', 'BASI DI DATI', '20/01/2027', '6'],
+      ['F1X05', 'RETI', '11/02/2027', '9'],
+    ]);
+    expect(rows.first.$2, endsWith('firstActionPanel-actionButton'));
+  });
+
+  test('completes a registration with its summary', () {
+    final r = UnimiHtmlParser.parseRegistrationSummary(
+      registrationSummaryHtml,
+      const ConfirmedRegistration(code: 'F1X04', course: 'BASI DI DATI'),
+    );
+    expect(
+      [
+        r.date,
+        r.time,
+        r.credits,
+        r.kind,
+        r.type,
+        r.president,
+        r.place,
+        r.position,
+        r.confirmationCode,
+      ],
+      [
+        '20/01/2027',
+        '09:30',
+        '6',
+        'Scritto',
+        'Appello',
+        'NERI GIULIA',
+        'Aula Omega',
+        '3',
+        '1A23BCDEF4-56GH',
+      ],
+    );
   });
 }

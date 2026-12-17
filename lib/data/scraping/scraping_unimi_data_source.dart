@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:unimi_app/data/scraping/unimi_html_parser.dart';
 import 'package:unimi_app/data/scraping/unimi_http_client.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
+import 'package:unimi_app/models/confirmed_registration.dart';
 import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/student_data.dart';
@@ -33,6 +34,10 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
   /// through the single sign-on of the CAS login.
   static const planExamsUrl =
       'https://studente.unimi.it/foIscrizioneEsami/esamiPack/EsamiNonSostenutiInPianoPage';
+
+  /// "Iscrizioni confermate agli esami" of the same service.
+  static const confirmedRegistrationsUrl =
+      'https://studente.unimi.it/foIscrizioneEsami/esamiPack/EsamiIscrizioniConfermatePage';
 
   final Future<CookieJar> Function() _cookieJarFactory;
   final Dio? _dio;
@@ -204,6 +209,28 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
     ];
   }
 
+  @override
+  Future<List<ConfirmedRegistration>> fetchConfirmedRegistrations() async {
+    final list = await _getExamPage(Uri.parse(confirmedRegistrationsUrl));
+    final registrations = <ConfirmedRegistration>[];
+    // One page at a time, like the exam sessions.
+    for (final (registration, link)
+        in UnimiHtmlParser.parseConfirmedRegistrations(list.html)) {
+      try {
+        final summary = await _getExamPage(list.uri.resolve(link));
+        registrations.add(
+          UnimiHtmlParser.parseRegistrationSummary(summary.html, registration),
+        );
+      } on SessionExpiredException {
+        rethrow;
+      } catch (_) {
+        // The list already has course and date.
+        registrations.add(registration);
+      }
+    }
+    return registrations;
+  }
+
   /// [session] with its "Ulteriori informazioni" box, loaded like the site's
   /// own script does. Without details if they can't be loaded.
   Future<ExamSession> _withDetail(
@@ -247,18 +274,21 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
   }
 
   /// The app only reads the exam registration service: any request outside
-  /// it, or that could register for a session or submit a form, is refused.
+  /// it, or whose action could register for a session, confirm or cancel
+  /// something, or submit a form, is refused.
   static void _checkReadOnly(Uri uri) {
-    final url = uri.toString();
+    // Wicket names the action in the query: "...-appelli-0-selezionaAppello".
+    final action = uri.query.toLowerCase();
     final allowed =
         uri.scheme == 'https' &&
         uri.host == 'studente.unimi.it' &&
         uri.path.startsWith('/foIscrizioneEsami/') &&
-        !url.contains('selezionaAppello') &&
-        !url.contains('IFormSubmitListener') &&
-        !url.toLowerCase().contains('conferma');
+        !action.contains('selezionaappello') &&
+        !action.contains('iformsubmitlistener') &&
+        !action.contains('conferma') &&
+        !action.contains('cancel');
     if (!allowed) {
-      throw ArgumentError.value(url, 'url', 'Not a read-only exam page');
+      throw ArgumentError.value('$uri', 'url', 'Not a read-only exam page');
     }
   }
 

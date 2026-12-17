@@ -77,3 +77,38 @@ const closedSessionDetailXml = '''<?xml version="1.0" encoding="UTF-8"?><ajax-re
   <span>Appello</span></div></div><div class="row"><div class="col-md-4 ">
   Iscrizione non possibile per:
   </div><div class="col-md-8"><span>L&#039;appello non è aperto alle iscrizioni in questo momento.</span></div></div></div></div>]]></component></ajax-response>''';
+
+const confirmedRegistrationsHtml = '''
+<html><head><title>Iscrizioni confermate agli esami</title></head><body>
+<form><h3>Iscrizioni confermate agli esami</h3>
+<table class="table table-bordered table-striped smart-table">
+<thead><tr class="headers"><th>Codice</th><th>Descrizione</th><th>Data appello</th><th>Crediti</th><th></th></tr></thead>
+<tbody>
+<tr><td>F1X04-</td><td>BASI DI DATI</td><td>
+  20/01/2027
+</td><td>6</td><td><div class="btn-group"><button type="button" class="btn btn-primary dropdown-toggle"><span class="glyphicon glyphicon-list"></span> Azioni <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" role="menu"><li><a href="../wicket/page?3-1.ILinkListener-form-listEsamiPanel-table-body-rows-1-cells-5-cell-firstActionPanel-actionButton" class="">Rivedi i dettagli</a></li><li></li></ul></div></td></tr>
+<tr><td>F1X05-</td><td>RETI</td><td>11/02/2027</td><td>9</td><td><div class="btn-group"><ul class="dropdown-menu"><li><a href="../wicket/page?3-1.ILinkListener-form-listEsamiPanel-table-body-rows-2-cells-5-cell-firstActionPanel-actionButton">Rivedi i dettagli</a></li></ul></div></td></tr>
+</tbody></table></form></body></html>
+''';
+
+const registrationSummaryHtml = '''
+<html><head><title>Riepilogo Iscrizione Appello</title></head><body>
+<form><h3>Iscrizione Appello</h3>
+Hai completato correttamente l'iscrizione. Il codice di conferma è il seguente:
+<div class="row"><div class="col-md-3"><img src="qr.png"/></div><div class="col-md-9"><h4>1A23BCDEF4-56GH</h4>
+<div class="row"><div class="col-md-4"><span class="cancel-button-container"><a class="btn btn-default btn-lg" href="../esame/iscrizioneAppelloRiepilogo?4-IResourceListener-form-print"><i class="glyphicon glyphicon-file"></i><span>Salva ricevuta in pdf</span></a></span></div></div></div></div>
+<br/><div class="col-xs-12">
+<div class="form-group"><label>Insegnamento</label><div> F1X04- BASI DI DATI </div></div>
+<div class="form-group"><label>CFU</label><div>6</div></div>
+<div class="form-group"><label>Appello</label><div>SCRITTO BASI DI DATI PRESIDENTE NERI GIULIA</div></div>
+<div class="form-group"><label>Presidente</label><div>NERI GIULIA</div></div>
+<div class="form-group"><label>Tipo sostenimento</label><div>Scritto</div></div>
+<div class="form-group"><label>Tipo appello</label><div>Appello</div></div>
+<div class="form-group"><label>Data e ora</label><div>20/01/2027 09:30</div></div>
+<div class="form-group"><label>Luogo</label><div>Aula Omega</div></div>
+<div class="form-group"><label>Progressivo iscrizione</label><div>3</div></div>
+</div>
+<div class="row"><div class="col-sm-4"><a class="btn btn-default btn-lg" name="buttons:cancel" id="cancella" value="indietro" href="../esame/iscrizioneAppelloRiepilogo?4-1.ILinkListener-form-indietro"><span>Torna alla pagina Esami</span></a></div></div>
+</form></body></html>
+''';

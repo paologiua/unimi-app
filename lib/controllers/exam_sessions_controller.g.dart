@@ -179,5 +179,27 @@ class _ExamSessionsProviderElement
   String get examCode => (origin as ExamSessionsProvider).examCode;
 }
 
+String _$confirmedRegistrationsHash() =>
+    r'41c90250dcd7fe2593ce3bc582eb2d0bde9d0469';
+
+/// The exam sessions the student has registered for, with their summary.
+///
+/// Copied from [confirmedRegistrations].
+@ProviderFor(confirmedRegistrations)
+final confirmedRegistrationsProvider =
+    AutoDisposeFutureProvider<List<ConfirmedRegistration>>.internal(
+      confirmedRegistrations,
+      name: r'confirmedRegistrationsProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$confirmedRegistrationsHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef ConfirmedRegistrationsRef =
+    AutoDisposeFutureProviderRef<List<ConfirmedRegistration>>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

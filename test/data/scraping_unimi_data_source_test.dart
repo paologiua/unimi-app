@@ -255,4 +255,53 @@ void main() {
       expect(await _source(adapter).fetchExamSessions('NOPE'), isEmpty);
     });
   });
+
+  group('confirmed registrations', () {
+    const list = ScrapingUnimiDataSource.confirmedRegistrationsUrl;
+
+    ResponseBody site(Uri uri) {
+      final url = uri.toString();
+      if (url == list) return _redirect('$list?3');
+      if (url == '$list?3') return _page(confirmedRegistrationsHtml);
+      if (url.contains('rows-1-cells-5')) return _page(registrationSummaryHtml);
+      if (url.contains('rows-2-cells-5')) {
+        throw DioException(requestOptions: RequestOptions(path: url));
+      }
+      throw DioException(requestOptions: RequestOptions(path: url));
+    }
+
+    test('loads each registration with its summary', () async {
+      final adapter = _FakeAdapter(site);
+      final registrations = await _source(adapter)
+          .fetchConfirmedRegistrations();
+
+      expect(
+        registrations.map(
+          (r) => [r.course, r.date, r.time, r.confirmationCode],
+        ),
+        [
+          ['BASI DI DATI', '20/01/2027', '09:30', '1A23BCDEF4-56GH'],
+          // Its summary failed: what the list says is kept.
+          ['RETI', '11/02/2027', '', ''],
+        ],
+      );
+      for (final uri in adapter.requested) {
+        expect(uri.host, 'studente.unimi.it');
+        expect(uri.query.toLowerCase(), isNot(contains('cancel')));
+        expect(uri.query, isNot(contains('IResourceListener')));
+      }
+    });
+
+    test('reports an expired single sign-on', () async {
+      final adapter = _FakeAdapter(
+        (uri) => uri.host == 'cas.unimi.it'
+            ? _page('<form id="fm1"></form>')
+            : _redirectToCas(),
+      );
+      await expectLater(
+        _source(adapter).fetchConfirmedRegistrations(),
+        throwsA(isA<SessionExpiredException>()),
+      );
+    });
+  });
 }

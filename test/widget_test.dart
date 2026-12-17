@@ -264,6 +264,23 @@ void main() {
     expect(links.opened, ['https://studente.unimi.it/foIscrizioneEsami/']);
   });
 
+  testWidgets('opens the confirmed registrations from the home page', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Reti di Calcolatori'));
+
+    expect(find.text('Iscrizioni confermate'), findsOneWidget);
+    expect(find.text('Basi di Dati'), findsOneWidget);
+    expect(find.text('20/01/2099 · ore 09:30'), findsOneWidget);
+    expect(find.text('Scritto · Aula Omega'), findsOneWidget);
+    expect(find.text('Presidente: Neri Giulia'), findsOneWidget);
+    expect(find.text('Iscrizione n. 3'), findsOneWidget);
+    expect(find.text('1A23BCDEF4-56GH'), findsOneWidget);
+  });
+
   testWidgets('shows study regime and badge in the personal data', (
     tester,
   ) async {

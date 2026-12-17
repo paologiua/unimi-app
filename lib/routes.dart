@@ -3,6 +3,7 @@ import 'package:unimi_app/features/curriculum/curriculum_screen.dart';
 import 'package:unimi_app/features/events/events_screen.dart';
 import 'package:unimi_app/features/exam_sessions/exam_sessions_screen.dart';
 import 'package:unimi_app/features/exam_sessions/plan_exams_screen.dart';
+import 'package:unimi_app/features/exam_sessions/registrations_screen.dart';
 import 'package:unimi_app/features/fees/fees_screen.dart';
 import 'package:unimi_app/features/notices/notice_detail_screen.dart';
 import 'package:unimi_app/features/notices/notices_screen.dart';
@@ -23,4 +24,5 @@ final Map<String, WidgetBuilder> routes = {
   '/events': (context) => const EventsScreen(),
   '/plan-exams': (context) => const PlanExamsScreen(),
   '/exam-sessions': (context) => const ExamSessionsScreen(),
+  '/registrations': (context) => const RegistrationsScreen(),
 };

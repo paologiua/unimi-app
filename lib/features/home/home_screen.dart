@@ -61,7 +61,12 @@ class HomeScreen extends StatelessWidget {
           label: 'Prossimi esami',
           children: [
             for (final (i, booking) in data.bookings.indexed)
-              BookingTile(booking: booking, tint: tintFor(context, i)),
+              BookingTile(
+                booking: booking,
+                tint: tintFor(context, i),
+                onPress: () =>
+                    Navigator.of(context).pushNamed('/registrations'),
+              ),
           ],
         ),
       ],

@@ -3,12 +3,14 @@ import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/models/exam_booking.dart';
 
 /// A registered exam session: date, time and place, with a countdown.
+/// [onPress] opens its details.
 class BookingTile extends AppTile {
   BookingTile({
     super.key,
     required ExamBooking booking,
     required AppTint tint,
     DateTime? today,
+    super.onPress,
   }) : super(
          title: titleCase(booking.course),
          subtitle: _details(booking),
@@ -19,7 +21,7 @@ class BookingTile extends AppTile {
            ),
            _ => null,
          },
-         showChevron: false,
+         showChevron: onPress != null,
        );
 
   static String _details(ExamBooking booking) {

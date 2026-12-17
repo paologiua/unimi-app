@@ -1,3 +1,4 @@
+import 'package:unimi_app/models/confirmed_registration.dart';
 import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/student_data.dart';
@@ -29,6 +30,11 @@ abstract interface class UnimiDataSource {
   /// The sessions of the exam with [examCode], with their details
   /// (registration window, time, place). Empty if the exam isn't found.
   Future<List<ExamSession>> fetchExamSessions(String examCode);
+
+  /// The exam sessions the student has registered for, with their summary
+  /// (time, place, confirmation code). Read only.
+  /// Throws [SessionExpiredException] if the user must log in again.
+  Future<List<ConfirmedRegistration>> fetchConfirmedRegistrations();
 
   Future<void> logout();
 }

@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:unimi_app/controllers/auth_controller.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/data/unimi_data_source_provider.dart';
+import 'package:unimi_app/models/confirmed_registration.dart';
 import 'package:unimi_app/models/exam_session.dart';
 
 part 'exam_sessions_controller.g.dart';
@@ -16,6 +17,11 @@ Future<List<PlanExam>> planExams(Ref ref) =>
 @riverpod
 Future<List<ExamSession>> examSessions(Ref ref, String examCode) =>
     _load(ref, (source) => source.fetchExamSessions(examCode));
+
+/// The exam sessions the student has registered for, with their summary.
+@riverpod
+Future<List<ConfirmedRegistration>> confirmedRegistrations(Ref ref) =>
+    _load(ref, (source) => source.fetchConfirmedRegistrations());
 
 /// Sends the user back to the login if the single sign-on has expired.
 Future<T> _load<T>(

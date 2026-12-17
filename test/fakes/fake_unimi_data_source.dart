@@ -1,5 +1,6 @@
 import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/career_data.dart';
+import 'package:unimi_app/models/confirmed_registration.dart';
 import 'package:unimi_app/models/curriculum_data.dart';
 import 'package:unimi_app/models/exam_booking.dart';
 import 'package:unimi_app/models/exam_session.dart';
@@ -95,9 +96,34 @@ class FakeUnimiDataSource implements UnimiDataSource {
     ];
   }
 
+  /// What [fetchConfirmedRegistrations] returns.
+  List<ConfirmedRegistration> registrations = sampleRegistrations;
+
+  @override
+  Future<List<ConfirmedRegistration>> fetchConfirmedRegistrations() async {
+    if (sessionExpired) throw const SessionExpiredException();
+    return registrations;
+  }
+
   @override
   Future<void> logout() async => hasSavedSession = false;
 }
+
+const sampleRegistrations = [
+  ConfirmedRegistration(
+    code: 'F1X04',
+    course: 'BASI DI DATI',
+    date: '20/01/2099',
+    credits: '6',
+    time: '09:30',
+    kind: 'Scritto',
+    type: 'Appello',
+    president: 'NERI GIULIA',
+    place: 'Aula Omega',
+    position: '3',
+    confirmationCode: '1A23BCDEF4-56GH',
+  ),
+];
 
 const samplePlanExams = [
   PlanExam(
