@@ -21,6 +21,10 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
   static const serviceUrl = 'https://unimia.unimi.it/portal/server.pt';
   static const homeUrl =
       'https://unimia.unimi.it/portal/server.pt/community/unimia/207';
+
+  /// Notices for enrolled students ("Studenti iscritti" profile).
+  static const noticesUrl =
+      'https://www.unimi.it/it/archivio-avvisi?field_rel_profilo_target_id=11';
   static const careerUrl =
       'https://unimia.unimi.it/portal/server.pt/community/unimia/207/carriera/8997';
 
@@ -95,16 +99,35 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
     final home = cachedHome != null
         ? Future.value(cachedHome)
         : _getPage(homeUrl);
-    final [homeHtml, careerHtml, bookingsHtml] = await Future.wait<String?>([
+    final [
+      homeHtml,
+      careerHtml,
+      bookingsHtml,
+      noticesHtml,
+    ] = await Future.wait<String?>([
       home,
       _getPage(careerUrl),
       home.then(_getBookings),
+      _getNotices(),
     ]);
     return UnimiHtmlParser.parseStudentData(
       homeHtml!,
       careerHtml: careerHtml,
       bookingsHtml: bookingsHtml,
+      noticesHtml: noticesHtml,
     );
+  }
+
+  /// The notices for enrolled students on www.unimi.it, or null if the site
+  /// can't be reached: the portal home page still has the first ones.
+  Future<String?> _getNotices() async {
+    try {
+      final response = await (await _http).get(noticesUrl);
+      final ok = (response.statusCode ?? 0) < 400;
+      return ok ? response.data : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// The detailed exam registrations (dates, places), linked from [homeHtml].

@@ -41,7 +41,8 @@ class NoticesScreen extends StatelessWidget {
   }
 }
 
-/// A notice with its summary. Opens the full text when it has a page.
+/// A notice with its date and summary. Opens the detail when there is more:
+/// a page with the full text, or links and attachments.
 class _NoticeCard extends StatelessWidget {
   const _NoticeCard({required this.notice});
 
@@ -50,16 +51,21 @@ class _NoticeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final hasPage = notice.url.isNotEmpty;
+    final hasDetail = notice.hasDetail;
+    final attachments = notice.links.length;
     return AppCard(
-      onPress: hasPage
+      onPress: hasDetail
           ? () => Navigator.of(context).pushNamed('/notice', arguments: notice)
           : null,
-      semanticLabel: hasPage ? '${notice.title}, apri l\'avviso' : null,
+      semanticLabel: hasDetail ? '${notice.title}, apri l\'avviso' : null,
       child: MergeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (notice.date.isNotEmpty) ...[
+              AppText.caption(notice.date),
+              const SizedBox(height: AppSpacing.xs),
+            ],
             AppText(notice.title, variant: AppTextVariant.bodyStrong),
             if (notice.body.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
@@ -69,12 +75,16 @@ class _NoticeCard extends StatelessWidget {
                 tone: AppTextTone.muted,
               ),
             ],
-            if (hasPage) ...[
+            if (hasDetail) ...[
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   AppText(
-                    'Leggi tutto',
+                    notice.url.isNotEmpty
+                        ? 'Leggi tutto'
+                        : attachments == 1
+                        ? '1 link'
+                        : '$attachments link',
                     variant: AppTextVariant.label,
                     color: colors.primaryText,
                   ),

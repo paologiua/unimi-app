@@ -39,6 +39,8 @@ abstract final class AppIcons {
   static const IconData time = RemixIcons.time_line;
   static const IconData badge = RemixIcons.bank_card_line;
   static const IconData alert = RemixIcons.alarm_warning_line;
+  static const IconData pdf = RemixIcons.file_pdf_2_line;
+  static const IconData link = RemixIcons.external_link_line;
 
   // Actions and states
   static const IconData logout = RemixIcons.logout_box_r_line;

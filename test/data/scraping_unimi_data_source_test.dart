@@ -8,7 +8,7 @@ import 'package:unimi_app/data/scraping/scraping_unimi_data_source.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
 
 import 'unimi_html_parser_test.dart'
-    show bookingsHtml, careerHtml, homeHtml, noticeHtml;
+    show bookingsHtml, careerHtml, homeHtml, noticeHtml, noticeListHtml;
 
 /// Answers each URL from a map. Unknown URLs fail like a network error.
 class _FakeAdapter implements HttpClientAdapter {
@@ -60,10 +60,18 @@ void main() {
       if (url == ScrapingUnimiDataSource.homeUrl) return _page(homeHtml);
       if (url == ScrapingUnimiDataSource.careerUrl) return _page(careerHtml);
       if (url.contains('esami2.html')) return _page(bookingsHtml);
+      if (url == ScrapingUnimiDataSource.noticesUrl) {
+        return _page(noticeListHtml);
+      }
       throw DioException(requestOptions: RequestOptions(path: url));
     });
 
     final data = await _source(adapter).fetchStudentData();
+
+    expect(
+      data.notices.map((n) => n.title),
+      contains('Proroga immatricolazioni'),
+    );
 
     expect(data.profile.name, 'Mario Rossi');
     expect(data.transcript.exams, hasLength(3));
@@ -90,6 +98,11 @@ void main() {
     expect(data.bookings.map((b) => b.course), [
       'ALGORITMI AVANZATI',
       'BASI DI DATI',
+    ]);
+    // www.unimi.it unreachable: the notices of the portal box are kept.
+    expect(data.notices.map((n) => n.title), [
+      'Chiusura biblioteche',
+      'Graduatoria borse',
     ]);
   });
 

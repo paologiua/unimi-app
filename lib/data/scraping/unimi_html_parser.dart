@@ -16,17 +16,22 @@ import 'package:unimi_app/models/uni_event.dart';
 class UnimiHtmlParser {
   const UnimiHtmlParser._();
 
-  /// [html] is the portal home page, [careerHtml] the "Carriera" tab and
-  /// [bookingsHtml] the detailed view of the exam registrations.
+  /// [html] is the portal home page, [careerHtml] the "Carriera" tab,
+  /// [bookingsHtml] the detailed view of the exam registrations and
+  /// [noticesHtml] the notices for enrolled students on www.unimi.it.
   static StudentData parseStudentData(
     String html, {
     String? careerHtml,
     String? bookingsHtml,
+    String? noticesHtml,
   }) {
     final bs = BeautifulSoup(html);
     final detailedBookings = bookingsHtml == null
         ? const <ExamBooking>[]
         : parseBookingsTable(bookingsHtml);
+    final siteNotices = noticesHtml == null
+        ? const <Notice>[]
+        : parseNoticeList(noticesHtml);
     return StudentData(
       profile: parseProfile(bs),
       curriculum: parseCurriculum(bs),
@@ -40,7 +45,8 @@ class UnimiHtmlParser {
       status: parseStatus(bs),
       fees: parseFees(bs),
       events: parseEvents(bs),
-      notices: parseNotices(bs),
+      // The portal box shows only the first notices of the site's list.
+      notices: siteNotices.isNotEmpty ? siteNotices : parseNotices(bs),
     );
   }
 
@@ -224,8 +230,73 @@ class UnimiHtmlParser {
     return events;
   }
 
+  static final _site = Uri.parse('https://www.unimi.it/');
+
+  /// The links of [anchors] as absolute URLs, without duplicates. Relative
+  /// links are resolved against www.unimi.it.
+  static List<NoticeLink> _links(Iterable<Bs4Element> anchors) {
+    final seen = <String>{};
+    final links = <NoticeLink>[];
+    for (final anchor in anchors) {
+      final href = anchor.attributes['href']?.trim() ?? '';
+      if (href.isEmpty ||
+          href.startsWith('#') ||
+          href.startsWith('javascript:')) {
+        continue;
+      }
+      final url = _site.resolve(href).toString();
+      if (!seen.add(url)) continue;
+      final label = _text(anchor);
+      links.add(NoticeLink(label: label.isEmpty ? url : label, url: url));
+    }
+    return links;
+  }
+
+  /// The notices for enrolled students on www.unimi.it
+  /// ("archivio-avvisi?field_rel_profilo_target_id=11"): title, date, summary,
+  /// own page, and links in the card (more info, attached documents).
+  static List<Notice> parseNoticeList(String html) {
+    final seen = <String>{};
+    final notices = <Notice>[];
+    for (final row in BeautifulSoup(
+      html,
+    ).findAll('', selector: '.view-id-avvisi .views-row')) {
+      final heading = row.find('', selector: '.blu-title');
+      final title = _text(heading);
+      if (title.isEmpty || !seen.add(title)) continue;
+
+      final page = heading?.find('a')?.attributes['href'] ?? '';
+      // The date as the site shows it ("Ven, 04/12/2026", Italian time);
+      // the ISO attribute (in UTC) only if the text has none.
+      final time = row.find('time');
+      final shown = _date.firstMatch(_text(time))?.group(0);
+      final iso = RegExp(r'^(\d{4})-(\d{2})-(\d{2})')
+          .firstMatch(time?.attributes['datetime'] ?? '');
+
+      notices.add(
+        Notice(
+          title: title,
+          body: _text(row.find('', selector: '.bp-text')),
+          url: page.isEmpty ? '' : _site.resolve(page).toString(),
+          date:
+              shown ??
+              (iso == null
+                  ? ''
+                  : '${iso.group(3)}/${iso.group(2)}/${iso.group(1)}'),
+          links: _links(
+            row.findAll(
+              '',
+              selector: '.bp-text a, .top10 a, .field--name-field-documento a',
+            ),
+          ),
+        ),
+      );
+    }
+    return notices;
+  }
+
   /// The full text of a notice page on www.unimi.it (a Drupal site): title,
-  /// date and the paragraphs of its body.
+  /// date, the paragraphs of its body, and its links and documents.
   static NoticeDetail parseNoticeDetail(String html) {
     final bs = BeautifulSoup(html);
     final node = bs.find('', selector: '.node--view-mode-full');
@@ -243,6 +314,15 @@ class UnimiHtmlParser {
       paragraphs: paragraphs.isEmpty && _text(body).isNotEmpty
           ? [_text(body)]
           : paragraphs,
+      links: _links(
+        node?.findAll(
+              '',
+              selector:
+                  '.field--name-body a, .top10 a, '
+                  '.field--name-field-documento a, .elenco-allegati a',
+            ) ??
+            const [],
+      ),
     );
   }
 

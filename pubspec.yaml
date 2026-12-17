@@ -49,6 +49,7 @@ dependencies:
   riverpod_annotation: ^2.6.1
   riverpod_generator: ^2.6.3
   path_provider: ^2.1.6
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

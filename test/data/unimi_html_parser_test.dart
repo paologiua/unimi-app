@@ -89,9 +89,41 @@ const noticeHtml = '''
     <p>L'esito è disponibile in <a href="https://studente.unimi.it/dirittoallostudio/">Sportello online</a>.</p>
     <ul><li>Primo anno</li><li>Anni successivi</li></ul>
     <p> </p>
-  </div></div>
+  </div>
+  <div class="field field--name-field-documento"><div class="field--item"><span class="file-link"><a href="/sites/default/files/graduatoria.pdf" type="application/pdf">Graduatoria completa</a></span></div></div>
+  </div>
+  <div class="col-sm-5 bs-region bs-region--top-right"><div class="elenco-allegati"><div class="icon-link bottom10"><a href="https://borse.example.org/">Visita il sito delle borse</a></div></div></div>
 </div></div></div>
 <div class="field field--name-body"><p>Testo del footer</p></div>
+</body></html>
+''';
+
+// Same structure as www.unimi.it/it/archivio-avvisi filtered by profile: a
+// "profili" view, then the "avvisi" view with the results.
+const noticeListHtml = '''
+<html><body>
+<div class="view view-profili view-id-profili"><div class="view-content">
+  <div class="col-sm-4 views-row views-row"><div class="blu-title">Non un avviso</div></div>
+</div></div>
+<div class="view view-avvisi view-id-avvisi view-display-id-block_3"><div class="view-content">
+  <div class="col-sm-4 views-row views-row"><div class="layout ds-1col clearfix"><div class="paragraph card-content"><div class="card-content">
+    <div class="blu-title nero pad0"> Chiusura uffici </div>
+    <div class="bp-text"><p>Gli uffici resteranno chiusi il 24 dicembre.</p></div>
+  </div></div></div></div>
+  <div class="col-sm-4 views-row views-row"><div class="layout ds-1col clearfix"><div class="paragraph card-content"><div class="card-content">
+    <div class="blu-title pad0 icon arrow"><a href="/it/archivio-avvisi/graduatoria-borse" hreflang="it"> Graduatoria borse </a></div>
+    <div class="data-grey bottom20"> <time datetime="2026-12-04T12:00:00Z">Ven, 04/12/2026</time> </div>
+    <div class="bp-text"><p>Sono state pubblicate le graduatorie.</p></div>
+  </div></div></div></div>
+  <div class="col-sm-4 views-row views-row"><div class="layout ds-1col clearfix"><div class="paragraph card-content"><div class="card-content">
+    <div class="blu-title nero pad0"> Proroga immatricolazioni </div>
+    <div class="data-grey bottom20"> <time datetime="2026-09-14T23:30:00Z">Mar, 15/09/2026</time> </div>
+    <div class="bp-text"><p><span>Le immatricolazioni sono prorogate. Vedi le <a href="mailto:segreteria@example.org">segreterie</a>.</span></p></div>
+    <div class="top10"><div class="icon link"><a href="/it/corsi/elenco">Scopri di più</a></div></div>
+    <div class="field field--name-field-documento"><div class="field--item"><span class="file-link"><a href="https://www.unimi.it/sites/default/files/2026-10/Avviso%20proroga.pdf" type="application/pdf; length=137973">Avviso proroga</a></span></div></div>
+  </div></div></div></div>
+  <div class="col-sm-4 views-row views-row"><div class="blu-title nero pad0"> Chiusura uffici </div></div>
+</div></div>
 </body></html>
 ''';
 
@@ -319,6 +351,74 @@ void main() {
       "L'esito è disponibile in Sportello online.",
       'Primo anno',
       'Anni successivi',
+    ]);
+  });
+
+  test('reads the links and documents of a notice page', () {
+    final links = UnimiHtmlParser.parseNoticeDetail(noticeHtml).links;
+    expect(links.map((l) => [l.label, l.url, l.isPdf]), [
+      [
+        'Sportello online',
+        'https://studente.unimi.it/dirittoallostudio/',
+        false,
+      ],
+      [
+        'Graduatoria completa',
+        'https://www.unimi.it/sites/default/files/graduatoria.pdf',
+        true,
+      ],
+      ['Visita il sito delle borse', 'https://borse.example.org/', false],
+    ]);
+  });
+
+  test('parses the notice list of the site', () {
+    final notices = UnimiHtmlParser.parseNoticeList(noticeListHtml);
+    expect(notices.map((n) => [n.title, n.date, n.url, n.body]), [
+      [
+        'Chiusura uffici',
+        '',
+        '',
+        'Gli uffici resteranno chiusi il 24 dicembre.',
+      ],
+      [
+        'Graduatoria borse',
+        '04/12/2026',
+        'https://www.unimi.it/it/archivio-avvisi/graduatoria-borse',
+        'Sono state pubblicate le graduatorie.',
+      ],
+      [
+        'Proroga immatricolazioni',
+        '15/09/2026',
+        '',
+        'Le immatricolazioni sono prorogate. Vedi le segreterie.',
+      ],
+    ]);
+    expect(notices[0].hasDetail, isFalse);
+    expect(notices[2].links.map((l) => [l.label, l.url, l.isPdf]), [
+      ['segreterie', 'mailto:segreteria@example.org', false],
+      ['Scopri di più', 'https://www.unimi.it/it/corsi/elenco', false],
+      [
+        'Avviso proroga',
+        'https://www.unimi.it/sites/default/files/2026-10/Avviso%20proroga.pdf',
+        true,
+      ],
+    ]);
+  });
+
+  test('prefers the site notices to the portal box', () {
+    final fromSite = UnimiHtmlParser.parseStudentData(
+      homeHtml,
+      noticesHtml: noticeListHtml,
+    );
+    expect(fromSite.notices, hasLength(3));
+
+    final fromPortal = UnimiHtmlParser.parseStudentData(
+      homeHtml,
+      noticesHtml: '<html></html>',
+    );
+    expect(fromPortal.notices.map((n) => n.title), [
+      'Chiusura biblioteche',
+      'Graduatoria borse',
     ]);
   });
 

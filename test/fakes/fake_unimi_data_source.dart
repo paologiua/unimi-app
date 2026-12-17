@@ -169,5 +169,20 @@ final sampleStudent = StudentData(
       body: 'Sono state pubblicate le graduatorie.',
       url: 'https://www.unimi.it/it/archivio-avvisi/graduatoria',
     ),
+    Notice(
+      title: 'Proroga immatricolazioni',
+      body: 'Le immatricolazioni sono prorogate.',
+      date: '15/09/2026',
+      links: [
+        NoticeLink(
+          label: 'Scopri di più',
+          url: 'https://www.unimi.it/it/corsi',
+        ),
+        NoticeLink(
+          label: 'Avviso proroga',
+          url: 'https://www.unimi.it/files/avviso-proroga.pdf',
+        ),
+      ],
+    ),
   ],
 );

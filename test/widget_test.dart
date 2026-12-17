@@ -7,13 +7,19 @@ import 'package:unimi_app/main.dart';
 import 'package:unimi_app/design_system/design_system.dart';
 import 'package:unimi_app/models/student_data.dart';
 import 'package:unimi_app/models/student_status.dart';
+import 'package:unimi_app/services/link_opener.dart';
 
+import 'fakes/fake_link_opener.dart';
 import 'fakes/fake_unimi_data_source.dart';
 
-Widget app(FakeUnimiDataSource source) => ProviderScope(
-  overrides: [unimiDataSourceProvider.overrideWithValue(source)],
-  child: const UnimiApp(),
-);
+Widget app(FakeUnimiDataSource source, {FakeLinkOpener? links}) =>
+    ProviderScope(
+      overrides: [
+        unimiDataSourceProvider.overrideWithValue(source),
+        linkOpenerProvider.overrideWithValue(links ?? FakeLinkOpener()),
+      ],
+      child: const UnimiApp(),
+    );
 
 void main() {
   testWidgets('shows the login form without a saved session', (tester) async {
@@ -168,8 +174,10 @@ void main() {
 
     await scrollAndTap(tester, find.text('Avvisi'));
     expect(find.text('Chiusura biblioteche'), findsOneWidget);
-    // Only notices with a page can be opened.
+    // Notices open when they have a page or links.
     expect(find.text('Leggi tutto'), findsOneWidget);
+    expect(find.text('2 link'), findsOneWidget);
+    expect(find.text('15/09/2026'), findsOneWidget);
     await tester.tap(find.byIcon(AppIcons.back));
     await tester.pumpAndSettle();
 
@@ -200,6 +208,29 @@ void main() {
       find.text('Sono state pubblicate le graduatorie definitive.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('opens the links and attachments of a notice', (tester) async {
+    final links = FakeLinkOpener();
+    await tester.pumpWidget(
+      app(FakeUnimiDataSource(hasSavedSession: true), links: links),
+    );
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Avvisi'));
+    await tester.tap(find.text('Proroga immatricolazioni'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Link e allegati'), findsOneWidget);
+    expect(find.text('Documento PDF'), findsOneWidget);
+    await tester.tap(find.text('Avviso proroga'));
+    await tester.pumpAndSettle();
+    expect(links.opened, ['https://www.unimi.it/files/avviso-proroga.pdf']);
+
+    links.succeeds = false;
+    await tester.tap(find.text('Scopri di più'));
+    await tester.pumpAndSettle();
+    expect(find.text('Impossibile aprire il link'), findsOneWidget);
   });
 
   testWidgets('shows study regime and badge in the personal data', (
