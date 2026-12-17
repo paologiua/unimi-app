@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:unimi_app/controllers/auth_controller.dart';
+import 'package:unimi_app/design_system/design_system.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -24,19 +25,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              'assets/images/logo.png',
-              width: 150,
-            ),
-            const SizedBox(height: 50),
-            const CircularProgressIndicator(),
-          ],
+    return ColoredBox(
+      color: context.colors.background,
+      child: const Center(
+        child: Appear(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppLogo(height: 36),
+              SizedBox(height: AppSpacing.xxxl),
+              AppSpinner(),
+            ],
+          ),
         ),
       ),
     );

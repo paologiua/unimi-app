@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:unimi_app/screens/curriculum_screen.dart';
-import 'package:unimi_app/screens/main_screen.dart';
-import 'package:unimi_app/screens/personal_data_screen.dart';
-import 'package:unimi_app/screens/splash_screen.dart';
+import 'package:flutter/widgets.dart';
+import 'package:unimi_app/features/curriculum/curriculum_screen.dart';
+import 'package:unimi_app/features/profile/personal_data_screen.dart';
+import 'package:unimi_app/features/shell/main_shell.dart';
+import 'package:unimi_app/features/splash/splash_screen.dart';
 
 final Map<String, WidgetBuilder> routes = {
   '/splash': (context) => const SplashScreen(),
-  '/main': (context) => const MainScreen(),
+  '/main': (context) => const MainShell(),
   '/personal-data': (context) => const PersonalDataScreen(),
   '/curriculum': (context) => const CurriculumScreen(),
 };

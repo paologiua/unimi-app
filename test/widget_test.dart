@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unimi_app/data/unimi_data_source_provider.dart';
 import 'package:unimi_app/main.dart';
 
@@ -16,15 +16,59 @@ void main() {
     await tester.pumpWidget(app(FakeUnimiDataSource()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Login'), findsWidgets);
+    expect(find.text('Accedi'), findsOneWidget);
+    expect(find.text('Email'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
+  });
+
+  testWidgets('shows an error dialog for wrong credentials', (tester) async {
+    await tester.pumpWidget(app(FakeUnimiDataSource()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(EditableText).at(0), FakeUnimiDataSource.validUsername);
+    await tester.enterText(find.byType(EditableText).at(1), 'wrong-password');
+    await tester.tap(find.text('Accedi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Credenziali non valide'), findsOneWidget);
   });
 
   testWidgets('opens the home page with a saved session', (tester) async {
     await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
     await tester.pumpAndSettle();
 
-    expect(
-        find.textContaining('Mario Rossi', findRichText: true), findsOneWidget);
+    expect(find.text('Ciao, Mario!'), findsOneWidget);
+    expect(find.text('28,50'), findsOneWidget);
+    expect(find.text('Algoritmi Avanzati'), findsOneWidget);
+  });
+
+  testWidgets('switches tabs and logs out from the profile', (tester) async {
+    await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Carriera').last);
+    await tester.pumpAndSettle();
+    expect(find.text('42 di 45 CFU'), findsOneWidget);
+
+    await tester.tap(find.text('Profilo').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Esci'), 200,
+        scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Esci'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accedi'), findsOneWidget);
+  });
+
+  testWidgets('builds in dark mode', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+    await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ciao, Mario!'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

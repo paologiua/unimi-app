@@ -1,78 +1,50 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:unimi_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:unimi_app/design_system/design_system.dart';
+import 'package:unimi_app/l10n/app_localizations.dart';
 import 'package:unimi_app/routes.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
 
-  runApp(
-    const ProviderScope(
-      child: UnimiApp(),
-    ),
-  );
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
-  //Setting PreferredOrientations
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-  ]);
-
-  //Setting SysemUIOverlay
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      systemStatusBarContrastEnforced: true,
-      systemNavigationBarColor: Colors.transparent,
-      systemNavigationBarDividerColor: Colors.transparent,
-      systemNavigationBarIconBrightness: Brightness.dark,
-      statusBarIconBrightness: Brightness.dark,
-    ),
-  );
-
-  //Setting SystmeUIMode
-  SystemChrome.setEnabledSystemUIMode(
-    SystemUiMode.edgeToEdge,
-    overlays: [SystemUiOverlay.top],
-  );
+  runApp(const ProviderScope(child: UnimiApp()));
 }
 
 class UnimiApp extends StatelessWidget {
   const UnimiApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      builder: (context, child) => FTheme(
-        data: FThemes.zinc.light,
-        child: child!,
-      ),
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF003366),
-        ),
-        useMaterial3: true,
-      ),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      title: 'unimia',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.materialLight,
+      darkTheme: AppTheme.materialDark,
+      themeMode: ThemeMode.system,
+      // forui follows the brightness Material resolved from the system.
+      builder: (context, child) {
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        final forui = dark ? AppTheme.forDark : AppTheme.forLight;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: forui.colors.systemOverlayStyle.copyWith(
+            statusBarColor: const Color(0x00000000),
+            systemNavigationBarColor: const Color(0x00000000),
+            systemNavigationBarDividerColor: const Color(0x00000000),
+          ),
+          child: FTheme(data: forui, child: child!),
+        );
+      },
+      localizationsDelegates: const [
+        ...AppLocalizations.localizationsDelegates,
+        ...FLocalizations.localizationsDelegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       routes: routes,
       initialRoute: '/splash',
