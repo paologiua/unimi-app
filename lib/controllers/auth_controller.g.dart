@@ -17,14 +17,14 @@ String _$authControllerHash() => r'e045fa9b6278d52ff1a6c55432b1c576ebb281e8';
 @ProviderFor(AuthController)
 final authControllerProvider =
     AsyncNotifierProvider<AuthController, AuthStatus>.internal(
-  AuthController.new,
-  name: r'authControllerProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$authControllerHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+      AuthController.new,
+      name: r'authControllerProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$authControllerHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
 
 typedef _$AuthController = AsyncNotifier<AuthStatus>;
 // ignore_for_file: type=lint

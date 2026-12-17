@@ -168,6 +168,8 @@ void main() {
 
     await scrollAndTap(tester, find.text('Avvisi'));
     expect(find.text('Chiusura biblioteche'), findsOneWidget);
+    // Only notices with a page can be opened.
+    expect(find.text('Leggi tutto'), findsOneWidget);
     await tester.tap(find.byIcon(AppIcons.back));
     await tester.pumpAndSettle();
 
@@ -175,6 +177,27 @@ void main() {
     expect(find.text('Laboratorio di Robotica'), findsOneWidget);
     expect(
       find.text('07/01/2027 · Aula 3\nIscrizioni dal 12/10/2026 al 09/11/2026'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('opens the full text of a notice', (tester) async {
+    final source = FakeUnimiDataSource(hasSavedSession: true);
+    await tester.pumpWidget(app(source));
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Avvisi'));
+    await tester.tap(find.text('Graduatoria borse'));
+    await tester.pumpAndSettle();
+
+    expect(source.fetchedNotices, [
+      'https://www.unimi.it/it/archivio-avvisi/graduatoria',
+    ]);
+    expect(find.text('Avviso'), findsOneWidget);
+    expect(find.text('Venerdì, 4 Dicembre, 2026'), findsOneWidget);
+    expect(find.text('Graduatoria borse di studio'), findsOneWidget);
+    expect(
+      find.text('Sono state pubblicate le graduatorie definitive.'),
       findsOneWidget,
     );
   });

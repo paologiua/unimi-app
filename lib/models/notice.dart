@@ -8,3 +8,18 @@ class Notice {
   /// Link to the full notice, empty if there is none.
   final String url;
 }
+
+/// The full text of a notice, from its page on www.unimi.it.
+class NoticeDetail {
+  const NoticeDetail({
+    required this.title,
+    this.date = '',
+    this.paragraphs = const [],
+  });
+
+  final String title;
+
+  /// As written on the page, e.g. "Venerdì, 4 Dicembre, 2026".
+  final String date;
+  final List<String> paragraphs;
+}

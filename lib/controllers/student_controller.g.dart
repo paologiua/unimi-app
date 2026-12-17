@@ -14,14 +14,14 @@ String _$studentControllerHash() => r'c3bd6047a76585ef6485923f22635128b9048258';
 @ProviderFor(StudentController)
 final studentControllerProvider =
     AsyncNotifierProvider<StudentController, StudentData>.internal(
-  StudentController.new,
-  name: r'studentControllerProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$studentControllerHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+      StudentController.new,
+      name: r'studentControllerProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$studentControllerHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
 
 typedef _$StudentController = AsyncNotifier<StudentData>;
 // ignore_for_file: type=lint

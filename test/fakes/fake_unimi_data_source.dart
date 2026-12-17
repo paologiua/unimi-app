@@ -47,6 +47,22 @@ class FakeUnimiDataSource implements UnimiDataSource {
     return student;
   }
 
+  /// URLs passed to [fetchNotice].
+  final fetchedNotices = <String>[];
+
+  @override
+  Future<NoticeDetail> fetchNotice(String url) async {
+    fetchedNotices.add(url);
+    return const NoticeDetail(
+      title: 'Graduatoria borse di studio',
+      date: 'Venerdì, 4 Dicembre, 2026',
+      paragraphs: [
+        'Sono state pubblicate le graduatorie definitive.',
+        "L'esito è disponibile nello Sportello online.",
+      ],
+    );
+  }
+
   @override
   Future<void> logout() async => hasSavedSession = false;
 }
@@ -147,6 +163,11 @@ final sampleStudent = StudentData(
     Notice(
       title: 'Chiusura biblioteche',
       body: 'Le biblioteche resteranno chiuse il 24 dicembre.',
+    ),
+    Notice(
+      title: 'Graduatoria borse',
+      body: 'Sono state pubblicate le graduatorie.',
+      url: 'https://www.unimi.it/it/archivio-avvisi/graduatoria',
     ),
   ],
 );

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:unimi_app/features/curriculum/curriculum_screen.dart';
 import 'package:unimi_app/features/events/events_screen.dart';
 import 'package:unimi_app/features/fees/fees_screen.dart';
+import 'package:unimi_app/features/notices/notice_detail_screen.dart';
 import 'package:unimi_app/features/notices/notices_screen.dart';
 import 'package:unimi_app/features/profile/personal_data_screen.dart';
 import 'package:unimi_app/features/shell/main_shell.dart';
@@ -16,5 +17,6 @@ final Map<String, WidgetBuilder> routes = {
   '/transcript': (context) => const TranscriptScreen(),
   '/fees': (context) => const FeesScreen(),
   '/notices': (context) => const NoticesScreen(),
+  '/notice': (context) => const NoticeDetailScreen(),
   '/events': (context) => const EventsScreen(),
 };

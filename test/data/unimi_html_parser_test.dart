@@ -77,6 +77,24 @@ const pendingResultsHtml = '''
 </table></div></body></html>
 ''';
 
+// Same structure as a notice page on www.unimi.it (Drupal).
+const noticeHtml = '''
+<html><body>
+<h1 class="page-header"><span>Graduatoria borse di studio</span></h1>
+<div class="main-container container"><div class="region region-content">
+<div class="row bs-2col-bricked node node--type-avviso node--view-mode-full">
+  <div class="col-sm-12 bs-region bs-region--top"><div class="grey bottom20"><time>Venerdì, 4 Dicembre, 2026</time></div></div>
+  <div class="col-sm-7 bs-region bs-region--top-left"><div class="field field--name-body field--type-text-with-summary field--label-hidden field--item">
+    <p>Sono state pubblicate le graduatorie definitive.</p>
+    <p>L'esito è disponibile in <a href="https://studente.unimi.it/dirittoallostudio/">Sportello online</a>.</p>
+    <ul><li>Primo anno</li><li>Anni successivi</li></ul>
+    <p> </p>
+  </div></div>
+</div></div></div>
+<div class="field field--name-body"><p>Testo del footer</p></div>
+</body></html>
+''';
+
 const careerHtml = '''
 <html><body>
 <div class="portlet_container bg2"><div id="div_esami_studente">
@@ -290,6 +308,24 @@ void main() {
         'https://www.unimi.it/avviso',
       ],
     ]);
+  });
+
+  test('parses a notice page', () {
+    final detail = UnimiHtmlParser.parseNoticeDetail(noticeHtml);
+    expect(detail.title, 'Graduatoria borse di studio');
+    expect(detail.date, 'Venerdì, 4 Dicembre, 2026');
+    expect(detail.paragraphs, [
+      'Sono state pubblicate le graduatorie definitive.',
+      "L'esito è disponibile in Sportello online.",
+      'Primo anno',
+      'Anni successivi',
+    ]);
+  });
+
+  test('returns an empty notice for an unrelated page', () {
+    final detail = UnimiHtmlParser.parseNoticeDetail('<html></html>');
+    expect(detail.title, isEmpty);
+    expect(detail.paragraphs, isEmpty);
   });
 
   test('returns empty data for an unrelated page', () {

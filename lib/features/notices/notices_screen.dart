@@ -32,26 +32,61 @@ class NoticesScreen extends StatelessWidget {
         padding: listPagePadding,
         itemCount: notices.length,
         separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-        itemBuilder: (_, i) => Appear(
+        itemBuilder: (context, i) => Appear(
           index: i,
-          child: AppCard(
-            child: MergeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          child: _NoticeCard(notice: notices[i]),
+        ),
+      ),
+    );
+  }
+}
+
+/// A notice with its summary. Opens the full text when it has a page.
+class _NoticeCard extends StatelessWidget {
+  const _NoticeCard({required this.notice});
+
+  final Notice notice;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final hasPage = notice.url.isNotEmpty;
+    return AppCard(
+      onPress: hasPage
+          ? () => Navigator.of(context).pushNamed('/notice', arguments: notice)
+          : null,
+      semanticLabel: hasPage ? '${notice.title}, apri l\'avviso' : null,
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppText(notice.title, variant: AppTextVariant.bodyStrong),
+            if (notice.body.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              AppText(
+                notice.body,
+                variant: AppTextVariant.bodySmall,
+                tone: AppTextTone.muted,
+              ),
+            ],
+            if (hasPage) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Row(
                 children: [
-                  AppText(notices[i].title, variant: AppTextVariant.bodyStrong),
-                  if (notices[i].body.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    AppText(
-                      notices[i].body,
-                      variant: AppTextVariant.bodySmall,
-                      tone: AppTextTone.muted,
-                    ),
-                  ],
+                  AppText(
+                    'Leggi tutto',
+                    variant: AppTextVariant.label,
+                    color: colors.primaryText,
+                  ),
+                  AppIcon(
+                    AppIcons.chevronRight,
+                    size: 18,
+                    color: colors.primaryText,
+                  ),
                 ],
               ),
-            ),
-          ),
+            ],
+          ],
         ),
       ),
     );

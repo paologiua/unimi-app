@@ -1,3 +1,4 @@
+import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/student_data.dart';
 
 /// Where the app gets the student's data from.
@@ -14,6 +15,10 @@ abstract interface class UnimiDataSource {
 
   /// Throws [SessionExpiredException] if the user must log in again.
   Future<StudentData> fetchStudentData();
+
+  /// The full text of a notice. [url] must be a page on https://www.unimi.it.
+  /// Throws [ArgumentError] for any other URL.
+  Future<NoticeDetail> fetchNotice(String url);
 
   Future<void> logout();
 }

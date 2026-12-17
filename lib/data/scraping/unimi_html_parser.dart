@@ -224,6 +224,28 @@ class UnimiHtmlParser {
     return events;
   }
 
+  /// The full text of a notice page on www.unimi.it (a Drupal site): title,
+  /// date and the paragraphs of its body.
+  static NoticeDetail parseNoticeDetail(String html) {
+    final bs = BeautifulSoup(html);
+    final node = bs.find('', selector: '.node--view-mode-full');
+    final body = node?.find('', selector: '.field--name-body');
+    final blocks = body?.findAll('', selector: 'p, li, h2, h3, h4') ?? [];
+    final paragraphs = [
+      for (final block in blocks)
+        // Skip containers whose text is already in a nested block.
+        if (block.findAll('', selector: 'p, li').isEmpty)
+          if (_text(block) case final text when text.isNotEmpty) text,
+    ];
+    return NoticeDetail(
+      title: _text(bs.find('', selector: 'h1.page-header')),
+      date: _text(node?.find('time')),
+      paragraphs: paragraphs.isEmpty && _text(body).isNotEmpty
+          ? [_text(body)]
+          : paragraphs,
+    );
+  }
+
   /// Notices from the "Avvisi - studenti" box.
   static List<Notice> parseNotices(BeautifulSoup bs) {
     final notices = <Notice>[];

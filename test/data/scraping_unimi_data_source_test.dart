@@ -7,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unimi_app/data/scraping/scraping_unimi_data_source.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
 
-import 'unimi_html_parser_test.dart' show bookingsHtml, careerHtml, homeHtml;
+import 'unimi_html_parser_test.dart'
+    show bookingsHtml, careerHtml, homeHtml, noticeHtml;
 
 /// Answers each URL from a map. Unknown URLs fail like a network error.
 class _FakeAdapter implements HttpClientAdapter {
@@ -90,6 +91,31 @@ void main() {
       'ALGORITMI AVANZATI',
       'BASI DI DATI',
     ]);
+  });
+
+  test('downloads a notice page from www.unimi.it', () async {
+    final adapter = _FakeAdapter((_) => _page(noticeHtml));
+
+    final detail = await _source(adapter)
+        .fetchNotice('https://www.unimi.it/it/archivio-avvisi/graduatoria');
+
+    expect(detail.title, 'Graduatoria borse di studio');
+    expect(adapter.requested.single.host, 'www.unimi.it');
+  });
+
+  test('refuses notice URLs outside www.unimi.it', () async {
+    final adapter = _FakeAdapter((_) => _page(noticeHtml));
+    final source = _source(adapter);
+
+    for (final url in [
+      'http://www.unimi.it/it/avviso',
+      'https://unimia.unimi.it/portal/server.pt',
+      'https://www.unimi.it.example.com/avviso',
+      'not a url',
+    ]) {
+      await expectLater(source.fetchNotice(url), throwsArgumentError);
+    }
+    expect(adapter.requested, isEmpty);
   });
 
   test('reports an expired session unchanged', () async {

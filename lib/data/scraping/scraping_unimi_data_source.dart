@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:unimi_app/data/scraping/unimi_html_parser.dart';
 import 'package:unimi_app/data/scraping/unimi_http_client.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
+import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/student_data.dart';
 
 /// [UnimiDataSource] that logs in through the CAS form and scrapes the
@@ -124,6 +125,20 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
     final response = await (await _http).get(url);
     if (_isCasLogin(response.realUri)) throw const SessionExpiredException();
     return response.data ?? '';
+  }
+
+  @override
+  Future<NoticeDetail> fetchNotice(String url) async {
+    final uri = Uri.tryParse(url);
+    // Only public notice pages: never send requests elsewhere.
+    if (uri == null || uri.scheme != 'https' || uri.host != 'www.unimi.it') {
+      throw ArgumentError.value(url, 'url', 'Not a www.unimi.it page');
+    }
+    final response = await (await _http).get(uri.toString());
+    if ((response.statusCode ?? 0) >= 400) {
+      throw StateError('Notice page returned ${response.statusCode}');
+    }
+    return UnimiHtmlParser.parseNoticeDetail(response.data ?? '');
   }
 
   @override
