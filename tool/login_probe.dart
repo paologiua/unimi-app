@@ -9,7 +9,8 @@
 // Set UNIMI_DUMP=/some/file.html to save the final page for inspection.
 //
 // Output never prints personal data: only URLs (tickets masked), status
-// codes, cookie names and element counts.
+// codes, cookie names and attributes, and element counts. The last step
+// checks single sign-on to studente.unimi.it.
 
 // A command-line tool: printing is its output.
 // ignore_for_file: avoid_print
@@ -58,6 +59,22 @@ Future<Response<String>> follow(Future<Response<String>> first) async {
     print(
       '  ${res.statusCode}  ${res.requestOptions.method.padRight(4)} ${mask(uri)}',
     );
+    // Cookie names and attributes only, never their values.
+    for (final header in res.headers['set-cookie'] ?? const <String>[]) {
+      final parts = header.split(';').map((p) => p.trim()).toList();
+      final attributes = parts
+          .skip(1)
+          .where(
+            (p) => RegExp(
+              r'^(path|domain|max-age|expires)',
+              caseSensitive: false,
+            ).hasMatch(p),
+          );
+      print(
+        '        set-cookie ${parts.first.split('=').first}'
+        '${attributes.isEmpty ? '' : ' (${attributes.join('; ')})'}',
+      );
+    }
     final location = res.headers.value('location');
     if (res.statusCode == null ||
         res.statusCode! < 300 ||
@@ -193,4 +210,29 @@ void main() async {
       .allMatches(html)
       .length;
   print('  AJAX-like calls in inline scripts: $ajax');
+
+  // Single sign-on: can this CAS session open studente.unimi.it (exam
+  // results, registrations) without typing the password again?
+  print('\n5) Single sign-on to studente.unimi.it');
+  const studentService = 'https://studente.unimi.it/foIscrizioneEsami/';
+  final sso = await dio.get<String>(
+    casLogin,
+    queryParameters: {'service': studentService},
+  );
+  final ticketIssued = (sso.headers.value('location') ?? '').contains(
+    'ticket=',
+  );
+  print(
+    '  ${ticketIssued ? '✓ CAS issued a ticket without asking for the '
+              'password' : '✗ CAS showed the login form again'} '
+    '(status ${sso.statusCode})',
+  );
+  if (ticketIssued) {
+    final page = await follow(Future.value(sso));
+    final onCas = page.realUri.toString().startsWith(casLogin);
+    print(
+      '  ${onCas ? '✗' : '✓'} final page: ${page.realUri.host}${page.realUri.path} '
+      '(status ${page.statusCode}, ${page.data?.length ?? 0} chars)',
+    );
+  }
 }
