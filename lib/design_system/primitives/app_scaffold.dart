@@ -3,7 +3,13 @@ import 'package:forui/forui.dart';
 
 /// Page frame: optional header and footer around the content.
 class AppScaffold extends StatelessWidget {
-  const AppScaffold({super.key, required this.body, this.header, this.footer, this.padBody = false});
+  const AppScaffold({
+    super.key,
+    required this.body,
+    this.header,
+    this.footer,
+    this.padBody = false,
+  });
 
   final Widget body;
   final Widget? header;
@@ -14,10 +20,6 @@ class AppScaffold extends StatelessWidget {
   final bool padBody;
 
   @override
-  Widget build(BuildContext context) => FScaffold(
-        header: header,
-        footer: footer,
-        childPad: padBody,
-        child: body,
-      );
+  Widget build(BuildContext context) =>
+      FScaffold(header: header, footer: footer, childPad: padBody, child: body);
 }

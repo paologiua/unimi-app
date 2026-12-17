@@ -71,8 +71,8 @@ class AppIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FHeaderAction(
-        icon: Icon(icon),
-        onPress: onPress,
-        semanticsLabel: semanticLabel,
-      );
+    icon: Icon(icon),
+    onPress: onPress,
+    semanticsLabel: semanticLabel,
+  );
 }

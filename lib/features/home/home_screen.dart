@@ -16,30 +16,37 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-        // White status bar icons over the blue band.
-        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: const Color(0x00000000)),
-        child: StudentDataView(
-          loading: (_) => const _HomeSkeleton(),
-          builder: _content,
-        ),
-      );
+    // White status bar icons over the blue band.
+    value: SystemUiOverlayStyle.light.copyWith(
+      statusBarColor: const Color(0x00000000),
+    ),
+    child: StudentDataView(
+      loading: (_) => const _HomeSkeleton(),
+      builder: _content,
+    ),
+  );
 
   Widget _content(BuildContext context, StudentData data) {
     final colors = context.colors;
     final career = data.career;
     final body = <Widget>[
-      BentoRow(tiles: [
-        BentoTile(
-          child: StatCard(
-            value: '${career.recordedExamsNumber}',
-            label: 'Esami registrati',
-            icon: AppIcons.exam,
-            tint: colors.emerald,
-            onPress: onOpenCareer,
+      BentoRow(
+        tiles: [
+          BentoTile(
+            child: StatCard(
+              value: '${career.recordedExamsNumber}',
+              label: 'Esami registrati',
+              icon: AppIcons.exam,
+              tint: colors.emerald,
+              onPress: onOpenCareer,
+            ),
           ),
-        ),
-        BentoTile(flex: 2, child: LastGradeTile(exam: career.lastRecordedExam)),
-      ]),
+          BentoTile(
+            flex: 2,
+            child: LastGradeTile(exam: career.lastRecordedExam),
+          ),
+        ],
+      ),
       const SizedBox(height: AppSpacing.xl),
       const SectionHeader('Scorciatoie'),
       QuickActionCard(
@@ -64,12 +71,16 @@ class HomeScreen extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
         children: [
-          Appear(child: HomeHero(data: data, onOpenCareer: onOpenCareer)),
+          Appear(
+            child: HomeHero(data: data, onOpenCareer: onOpenCareer),
+          ),
           const SizedBox(height: AppSpacing.xl),
           for (final (i, section) in body.indexed)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-              child: section is SizedBox ? section : Appear(index: i + 1, child: section),
+              child: section is SizedBox
+                  ? section
+                  : Appear(index: i + 1, child: section),
             ),
         ],
       ),
@@ -91,22 +102,33 @@ class _HomeSkeleton extends StatelessWidget {
           height: 300 + MediaQuery.paddingOf(context).top,
           decoration: BoxDecoration(
             gradient: colors.heroGradient,
-            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadii.xl + 4)),
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(AppRadii.xl + 4),
+            ),
           ),
         ),
         const Padding(
           padding: EdgeInsets.all(AppSpacing.page),
-          child: Column(children: [
-            Row(children: [
-              Expanded(child: AppSkeleton(height: 130, radius: AppRadii.lg)),
-              SizedBox(width: AppSpacing.md),
-              Expanded(flex: 2, child: AppSkeleton(height: 130, radius: AppRadii.lg)),
-            ]),
-            SizedBox(height: AppSpacing.xl),
-            AppSkeleton(height: 72, radius: AppRadii.lg),
-            SizedBox(height: AppSpacing.md),
-            AppSkeleton(height: 72, radius: AppRadii.lg),
-          ]),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: AppSkeleton(height: 130, radius: AppRadii.lg),
+                  ),
+                  SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    flex: 2,
+                    child: AppSkeleton(height: 130, radius: AppRadii.lg),
+                  ),
+                ],
+              ),
+              SizedBox(height: AppSpacing.xl),
+              AppSkeleton(height: 72, radius: AppRadii.lg),
+              SizedBox(height: AppSpacing.md),
+              AppSkeleton(height: 72, radius: AppRadii.lg),
+            ],
+          ),
         ),
       ],
     );

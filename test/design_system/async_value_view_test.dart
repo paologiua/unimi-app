@@ -5,17 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:unimi_app/design_system/design_system.dart';
 
 Widget host(AsyncValue<String> value, {VoidCallback? onRetry}) => MaterialApp(
-      theme: AppTheme.materialLight,
-      home: FTheme(
-        data: AppTheme.forLight,
-        child: AsyncValueView<String>(
-          value: value,
-          data: (_, v) => Text('data: $v'),
-          loading: (_) => const Text('loading'),
-          onRetry: onRetry ?? () {},
-        ),
-      ),
-    );
+  theme: AppTheme.materialLight,
+  home: FTheme(
+    data: AppTheme.forLight,
+    child: AsyncValueView<String>(
+      value: value,
+      data: (_, v) => Text('data: $v'),
+      loading: (_) => const Text('loading'),
+      onRetry: onRetry ?? () {},
+    ),
+  ),
+);
 
 void main() {
   testWidgets('shows the data', (tester) async {
@@ -30,14 +30,21 @@ void main() {
 
   testWidgets('keeps the old data while refreshing', (tester) async {
     await tester.pumpWidget(
-        host(const AsyncLoading<String>().copyWithPrevious(const AsyncData('old'))));
+      host(
+        const AsyncLoading<String>().copyWithPrevious(const AsyncData('old')),
+      ),
+    );
     expect(find.text('data: old'), findsOneWidget);
   });
 
   testWidgets('shows an error with a working retry button', (tester) async {
     var retried = 0;
     await tester.pumpWidget(
-        host(const AsyncError<String>('boom', StackTrace.empty), onRetry: () => retried++));
+      host(
+        const AsyncError<String>('boom', StackTrace.empty),
+        onRetry: () => retried++,
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Riprova'));

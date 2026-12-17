@@ -20,14 +20,14 @@ class BentoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, tile) in tiles.indexed) ...[
-              if (i > 0) SizedBox(width: gap),
-              Expanded(flex: tile.flex, child: tile.child),
-            ],
-          ],
-        ),
-      );
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, tile) in tiles.indexed) ...[
+          if (i > 0) SizedBox(width: gap),
+          Expanded(flex: tile.flex, child: tile.child),
+        ],
+      ],
+    ),
+  );
 }

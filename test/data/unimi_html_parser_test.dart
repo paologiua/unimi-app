@@ -99,12 +99,13 @@ void main() {
   test('parses the transcript from the career tab', () {
     final transcript = UnimiHtmlParser.parseTranscript(careerHtml);
     expect(
-        transcript.exams.map((e) => [e.course, e.sector, e.vote, e.date, e.cfu]),
-        [
-          ['ALGORITMI AVANZATI', 'INF/01', '30L', '15-02-2026', 6.0],
-          ['BASI DI DATI', 'INF/01', '27', '20-01-2026', 9.0],
-          ['ENGLISH PROFICIENCY', 'L-LIN/12', 'APPR', '10-12-2025', 3.0],
-        ]);
+      transcript.exams.map((e) => [e.course, e.sector, e.vote, e.date, e.cfu]),
+      [
+        ['ALGORITMI AVANZATI', 'INF/01', '30L', '15-02-2026', 6.0],
+        ['BASI DI DATI', 'INF/01', '27', '20-01-2026', 9.0],
+        ['ENGLISH PROFICIENCY', 'L-LIN/12', 'APPR', '10-12-2025', 3.0],
+      ],
+    );
     expect(transcript.weightedAverage, closeTo(28.66667, 1e-9));
     expect(transcript.totalCfu, 18);
     expect(transcript.graduationBase, closeTo(105.11, 0.01));
@@ -123,8 +124,10 @@ void main() {
   });
 
   test('includes the transcript in the student data', () {
-    final data =
-        UnimiHtmlParser.parseStudentData(homeHtml, careerHtml: careerHtml);
+    final data = UnimiHtmlParser.parseStudentData(
+      homeHtml,
+      careerHtml: careerHtml,
+    );
     expect(data.transcript.exams, hasLength(3));
   });
 
@@ -136,8 +139,10 @@ void main() {
   });
 
   test('reads only the hidden fields of the login form', () {
-    expect(UnimiHtmlParser.parseLoginFormFields(loginErrorHtml),
-        {'execution': 'abc123', '_eventId': 'submit'});
+    expect(UnimiHtmlParser.parseLoginFormFields(loginErrorHtml), {
+      'execution': 'abc123',
+      '_eventId': 'submit',
+    });
   });
 
   test('reads the CAS login error', () {

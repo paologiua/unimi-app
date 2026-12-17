@@ -27,24 +27,29 @@ class QuickActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(
-        onPress: onPress,
-        semanticLabel: title,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            AppIcon.tinted(icon, tint: tint),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText(title, variant: AppTextVariant.bodyStrong, maxLines: 1),
-                  AppText(subtitle, variant: AppTextVariant.bodySmall, tone: AppTextTone.muted, maxLines: 1),
-                ],
+    onPress: onPress,
+    semanticLabel: title,
+    padding: const EdgeInsets.all(AppSpacing.md),
+    child: Row(
+      children: [
+        AppIcon.tinted(icon, tint: tint),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText(title, variant: AppTextVariant.bodyStrong, maxLines: 1),
+              AppText(
+                subtitle,
+                variant: AppTextVariant.bodySmall,
+                tone: AppTextTone.muted,
+                maxLines: 1,
               ),
-            ),
-            AppIcon(AppIcons.chevronRight, color: context.colors.mutedForeground),
-          ],
+            ],
+          ),
         ),
-      );
+        AppIcon(AppIcons.chevronRight, color: context.colors.mutedForeground),
+      ],
+    ),
+  );
 }

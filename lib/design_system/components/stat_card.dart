@@ -25,31 +25,40 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(
-        tint: tint,
-        onPress: onPress,
-        semanticLabel: '$label: $value',
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: MergeSemantics(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppIcon(icon, color: tint.foreground, size: 20),
-              const SizedBox(height: AppSpacing.md),
-              // Fixed height, so that cards in a row match even when a long
-              // value is scaled down to fit.
-              SizedBox(
-                height: MediaQuery.textScalerOf(context).scale(34),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: AppText(value, variant: AppTextVariant.metric, color: tint.foreground),
-                ),
+    tint: tint,
+    onPress: onPress,
+    semanticLabel: '$label: $value',
+    padding: const EdgeInsets.all(AppSpacing.lg),
+    child: MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppIcon(icon, color: tint.foreground, size: 20),
+          const SizedBox(height: AppSpacing.md),
+          // Fixed height, so that cards in a row match even when a long
+          // value is scaled down to fit.
+          SizedBox(
+            height: MediaQuery.textScalerOf(context).scale(34),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: AppText(
+                value,
+                variant: AppTextVariant.metric,
+                color: tint.foreground,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              AppText(label, variant: AppTextVariant.label, color: tint.foreground, maxLines: 2),
-            ],
+            ),
           ),
-        ),
-      );
+          const SizedBox(height: AppSpacing.xs),
+          AppText(
+            label,
+            variant: AppTextVariant.label,
+            color: tint.foreground,
+            maxLines: 2,
+          ),
+        ],
+      ),
+    ),
+  );
 }

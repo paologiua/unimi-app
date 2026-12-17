@@ -1,7 +1,28 @@
 import 'package:intl/intl.dart';
 import 'package:unimi_app/models/curriculum_data.dart';
 
-const _lowercaseWords = {'di', 'e', 'del', 'della', 'dei', 'delle', 'per', 'in', 'a', 'da', 'con', 'il', 'la', 'lo', 'le', 'gli', 'and', 'of', 'for', 'the'};
+const _lowercaseWords = {
+  'di',
+  'e',
+  'del',
+  'della',
+  'dei',
+  'delle',
+  'per',
+  'in',
+  'a',
+  'da',
+  'con',
+  'il',
+  'la',
+  'lo',
+  'le',
+  'gli',
+  'and',
+  'of',
+  'for',
+  'the',
+};
 
 /// "ALGORITMI E STRUTTURE DATI II" → "Algoritmi e Strutture Dati II".
 String titleCase(String text) {

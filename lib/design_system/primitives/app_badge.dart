@@ -20,8 +20,15 @@ class AppBadge extends StatelessWidget {
       style: tint == null
           ? const .context()
           : .delta(
-              decoration: .value(BoxDecoration(color: tint.background, borderRadius: AppRadii.pillAll)),
-              labelTextStyle: .value(AppTypography.label.copyWith(color: tint.foreground)),
+              decoration: .value(
+                BoxDecoration(
+                  color: tint.background,
+                  borderRadius: AppRadii.pillAll,
+                ),
+              ),
+              labelTextStyle: .value(
+                AppTypography.label.copyWith(color: tint.foreground),
+              ),
             ),
       child: Text(label, maxLines: 1, softWrap: false),
     );

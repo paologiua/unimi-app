@@ -9,9 +9,9 @@ class AppTint {
   final Color foreground;
 
   static AppTint lerp(AppTint a, AppTint b, double t) => AppTint(
-        background: Color.lerp(a.background, b.background, t)!,
-        foreground: Color.lerp(a.foreground, b.foreground, t)!,
-      );
+    background: Color.lerp(a.background, b.background, t)!,
+    foreground: Color.lerp(a.foreground, b.foreground, t)!,
+  );
 }
 
 /// Semantic colour tokens of the app, for the light and the dark theme.
@@ -138,9 +138,18 @@ class AppColors extends ThemeExtension<AppColors> {
     shadow: Color(0xFF0B1B3A),
     blue: AppTint(background: Color(0xFFDBEAFE), foreground: Color(0xFF1E40AF)),
     sky: AppTint(background: Color(0xFFE0F2FE), foreground: Color(0xFF0369A1)),
-    amber: AppTint(background: Color(0xFFFEF3C7), foreground: Color(0xFF92400E)),
-    emerald: AppTint(background: Color(0xFFD1FAE5), foreground: Color(0xFF047857)),
-    violet: AppTint(background: Color(0xFFEDE9FE), foreground: Color(0xFF6D28D9)),
+    amber: AppTint(
+      background: Color(0xFFFEF3C7),
+      foreground: Color(0xFF92400E),
+    ),
+    emerald: AppTint(
+      background: Color(0xFFD1FAE5),
+      foreground: Color(0xFF047857),
+    ),
+    violet: AppTint(
+      background: Color(0xFFEDE9FE),
+      foreground: Color(0xFF6D28D9),
+    ),
   );
 
   static const dark = AppColors(
@@ -171,19 +180,28 @@ class AppColors extends ThemeExtension<AppColors> {
     shadow: Color(0xFF000000),
     blue: AppTint(background: Color(0xFF1B2A47), foreground: Color(0xFF93C5FD)),
     sky: AppTint(background: Color(0xFF0F2A3D), foreground: Color(0xFF7DD3FC)),
-    amber: AppTint(background: Color(0xFF3A2A0E), foreground: Color(0xFFFCD34D)),
-    emerald: AppTint(background: Color(0xFF0F2E26), foreground: Color(0xFF6EE7B7)),
-    violet: AppTint(background: Color(0xFF2A2148), foreground: Color(0xFFC4B5FD)),
+    amber: AppTint(
+      background: Color(0xFF3A2A0E),
+      foreground: Color(0xFFFCD34D),
+    ),
+    emerald: AppTint(
+      background: Color(0xFF0F2E26),
+      foreground: Color(0xFF6EE7B7),
+    ),
+    violet: AppTint(
+      background: Color(0xFF2A2148),
+      foreground: Color(0xFFC4B5FD),
+    ),
   );
 
   bool get isDark => brightness == Brightness.dark;
 
   /// The hero gradient, top-left to bottom-right.
   LinearGradient get heroGradient => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [heroStart, heroEnd],
-      );
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [heroStart, heroEnd],
+  );
 
   /// The tints in a fixed order, for varied but stable list colours.
   List<AppTint> get tints => [blue, sky, emerald, violet, amber];

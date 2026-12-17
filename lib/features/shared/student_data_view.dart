@@ -8,18 +8,22 @@ import 'package:unimi_app/models/student_data.dart';
 /// error state with retry if it fails. Shared by every flow that shows
 /// unimia data.
 class StudentDataView extends ConsumerWidget {
-  const StudentDataView({super.key, required this.builder, required this.loading});
+  const StudentDataView({
+    super.key,
+    required this.builder,
+    required this.loading,
+  });
 
   final Widget Function(BuildContext context, StudentData data) builder;
   final WidgetBuilder loading;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => AsyncValueView(
-        value: ref.watch(studentControllerProvider),
-        data: builder,
-        loading: loading,
-        onRetry: () => ref.invalidate(studentControllerProvider),
-      );
+    value: ref.watch(studentControllerProvider),
+    data: builder,
+    loading: loading,
+    onRetry: () => ref.invalidate(studentControllerProvider),
+  );
 }
 
 /// Pull-to-refresh that downloads the student's data again.
@@ -30,13 +34,13 @@ class StudentRefresh extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppRefresh(
-        onRefresh: () async {
-          try {
-            await ref.read(studentControllerProvider.notifier).refresh();
-          } catch (_) {
-            // StudentDataView shows the error.
-          }
-        },
-        child: child,
-      );
+    onRefresh: () async {
+      try {
+        await ref.read(studentControllerProvider.notifier).refresh();
+      } catch (_) {
+        // StudentDataView shows the error.
+      }
+    },
+    child: child,
+  );
 }

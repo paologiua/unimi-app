@@ -16,7 +16,8 @@ class UnimiHttpClient {
       ..connectTimeout = const Duration(seconds: 15)
       ..receiveTimeout = const Duration(seconds: 30)
       ..headers.addAll(const {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+        'User-Agent':
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
             'AppleWebKit/605.1.15 (KHTML, like Gecko) '
             'Version/18.0 Safari/605.1.15',
         'Accept':
@@ -31,20 +32,25 @@ class UnimiHttpClient {
   final CookieJar _cookieJar;
   final Dio _dio;
 
-  Future<Response<String>> get(String url,
-          {Map<String, dynamic>? queryParameters}) =>
-      _follow(_dio.get<String>(url, queryParameters: queryParameters));
+  Future<Response<String>> get(
+    String url, {
+    Map<String, dynamic>? queryParameters,
+  }) => _follow(_dio.get<String>(url, queryParameters: queryParameters));
 
-  Future<Response<String>> postForm(String url, Map<String, String> fields,
-          {Map<String, String>? headers}) =>
-      _follow(_dio.post<String>(
-        url,
-        data: fields,
-        options: Options(
-          contentType: Headers.formUrlEncodedContentType,
-          headers: headers,
-        ),
-      ));
+  Future<Response<String>> postForm(
+    String url,
+    Map<String, String> fields, {
+    Map<String, String>? headers,
+  }) => _follow(
+    _dio.post<String>(
+      url,
+      data: fields,
+      options: Options(
+        contentType: Headers.formUrlEncodedContentType,
+        headers: headers,
+      ),
+    ),
+  );
 
   Future<void> clearCookies() => _cookieJar.deleteAll();
 
@@ -55,8 +61,9 @@ class UnimiHttpClient {
       final status = response.statusCode ?? 0;
       final location = response.headers.value('location');
       if (status < 300 || status >= 400 || location == null) return response;
-      response =
-          await _dio.get<String>(response.realUri.resolve(location).toString());
+      response = await _dio.get<String>(
+        response.realUri.resolve(location).toString(),
+      );
     }
     throw StateError('Too many redirects');
   }

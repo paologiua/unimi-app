@@ -26,24 +26,29 @@ const service = 'https://unimia.unimi.it/portal/server.pt';
 const homeUrl = 'https://unimia.unimi.it/portal/server.pt/community/unimia/207';
 
 final cookieJar = CookieJar();
-final dio = Dio(BaseOptions(
-  followRedirects: false, // follow by hand so every Set-Cookie is stored
-  validateStatus: (s) => s != null && s < 500,
-  responseType: ResponseType.plain,
-  headers: {
-    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
-        'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',
-    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-    'Accept-Language': 'it-IT,it;q=0.9',
-  },
-))
-  ..interceptors.add(CookieManager(cookieJar));
+final dio = Dio(
+  BaseOptions(
+    followRedirects: false, // follow by hand so every Set-Cookie is stored
+    validateStatus: (s) => s != null && s < 500,
+    responseType: ResponseType.plain,
+    headers: {
+      'User-Agent':
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+          'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',
+      'Accept':
+          'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'it-IT,it;q=0.9',
+    },
+  ),
+)..interceptors.add(CookieManager(cookieJar));
 
 String mask(Uri u) => u
     .toString()
     .replaceAll(RegExp(r'ticket=[^&]+'), 'ticket=ST-***')
     .replaceAll(
-        RegExp(r'jsessionid=[^?&;]+', caseSensitive: false), 'jsessionid=***');
+      RegExp(r'jsessionid=[^?&;]+', caseSensitive: false),
+      'jsessionid=***',
+    );
 
 /// Sends [first] and follows 30x redirects by hand (as GET), like a browser.
 Future<Response<String>> follow(Future<Response<String>> first) async {
@@ -51,7 +56,8 @@ Future<Response<String>> follow(Future<Response<String>> first) async {
   for (var hops = 0; hops < 15; hops++) {
     final uri = res.realUri;
     print(
-        '  ${res.statusCode}  ${res.requestOptions.method.padRight(4)} ${mask(uri)}');
+      '  ${res.statusCode}  ${res.requestOptions.method.padRight(4)} ${mask(uri)}',
+    );
     final location = res.headers.value('location');
     if (res.statusCode == null ||
         res.statusCode! < 300 ||
@@ -69,7 +75,8 @@ Future<void> printCookies(String url) async {
       .map((c) => c.name)
       .join(', ');
   print(
-      '  cookies for ${Uri.parse(url).host}: ${names.isEmpty ? '(none)' : names}');
+    '  cookies for ${Uri.parse(url).host}: ${names.isEmpty ? '(none)' : names}',
+  );
 }
 
 void main() async {
@@ -78,7 +85,8 @@ void main() async {
 
   print('1) GET login form');
   final loginPage = await follow(
-      dio.get<String>(casLogin, queryParameters: {'service': service}));
+    dio.get<String>(casLogin, queryParameters: {'service': service}),
+  );
   final form = BeautifulSoup(loginPage.data ?? '');
   final fields = <String, String>{};
   for (final input in form.findAll('input', attrs: {'type': 'hidden'})) {
@@ -97,27 +105,31 @@ void main() async {
   print('\n2) POST credentials and follow redirects');
   fields['username'] = user;
   fields['password'] = pass;
-  final res = await follow(dio.post<String>(
-    casLogin,
-    data: fields,
-    options: Options(
-      contentType: Headers.formUrlEncodedContentType,
-      headers: {
-        'Origin': 'https://cas.unimi.it',
-        'Referer': loginPage.realUri.toString()
-      },
+  final res = await follow(
+    dio.post<String>(
+      casLogin,
+      data: fields,
+      options: Options(
+        contentType: Headers.formUrlEncodedContentType,
+        headers: {
+          'Origin': 'https://cas.unimi.it',
+          'Referer': loginPage.realUri.toString(),
+        },
+      ),
     ),
-  ));
+  );
   await printCookies(casLogin);
   await printCookies(service);
 
   final finalUrl = res.realUri.toString();
   print('\n  final URL: ${mask(res.realUri)}');
   if (finalUrl.startsWith(casLogin)) {
-    final err =
-        BeautifulSoup(res.data ?? '').find('div', class_: 'usr-pwd-not-valid');
-    print('  ✗ still on the CAS login page'
-        '${err != null ? ' (credentials rejected)' : ''}');
+    final err = BeautifulSoup(res.data ?? '')
+        .find('div', class_: 'usr-pwd-not-valid');
+    print(
+      '  ✗ still on the CAS login page'
+      '${err != null ? ' (credentials rejected)' : ''}',
+    );
     exit(1);
   }
 
@@ -132,7 +144,8 @@ void main() async {
   if (dump != null) {
     await File(dump).writeAsString(html);
     print(
-        '  saved final HTML to $dump (contains personal data: delete it after use)');
+      '  saved final HTML to $dump (contains personal data: delete it after use)',
+    );
   }
 
   print('\n4) What the server-side HTML contains (${html.length} chars)');
@@ -140,22 +153,32 @@ void main() async {
   void check(String label, int count) =>
       print('  ${count > 0 ? '✓' : '✗'} $label: $count');
 
-  check('profile name (#welcome > h2)',
-      bs.findAll('', selector: '#welcome > h2').length);
-  check('profile fields (#div_profilo li)',
-      bs.findAll('', selector: '#div_profilo > div > div > ul > li').length);
   check(
-      'career box (#pt-portlet-content-225)',
-      bs
-          .findAll('',
-              selector: '#pt-portlet-content-225 .portlet_container > div')
-          .length);
+    'profile name (#welcome > h2)',
+    bs.findAll('', selector: '#welcome > h2').length,
+  );
   check(
-      'curriculum rows (div[id^=div_pds_carriera_aperto] tbody tr)',
-      bs
-          .findAll('',
-              selector: 'div[id^="div_pds_carriera_aperto"] table > tbody > tr')
-          .length);
+    'profile fields (#div_profilo li)',
+    bs.findAll('', selector: '#div_profilo > div > div > ul > li').length,
+  );
+  check(
+    'career box (#pt-portlet-content-225)',
+    bs
+        .findAll(
+          '',
+          selector: '#pt-portlet-content-225 .portlet_container > div',
+        )
+        .length,
+  );
+  check(
+    'curriculum rows (div[id^=div_pds_carriera_aperto] tbody tr)',
+    bs
+        .findAll(
+          '',
+          selector: 'div[id^="div_pds_carriera_aperto"] table > tbody > tr',
+        )
+        .length,
+  );
 
   // Hints of content loaded later by JavaScript.
   final gateways = RegExp(r'''['"]([^'"]*gateway/PTARGS_[^'"]*)['"]''')

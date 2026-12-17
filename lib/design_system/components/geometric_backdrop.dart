@@ -16,10 +16,13 @@ class GeometricBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-        child: IgnorePointer(
-          child: CustomPaint(painter: _BackdropPainter(opacity, dots), size: Size.infinite),
-        ),
-      );
+    child: IgnorePointer(
+      child: CustomPaint(
+        painter: _BackdropPainter(opacity, dots),
+        size: Size.infinite,
+      ),
+    ),
+  );
 }
 
 class _BackdropPainter extends CustomPainter {
@@ -30,7 +33,8 @@ class _BackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    Color white(double a) => const Color(0xFFFFFFFF).withValues(alpha: a * opacity);
+    Color white(double a) =>
+        const Color(0xFFFFFFFF).withValues(alpha: a * opacity);
     final r = math.max(size.width, size.height);
 
     // Two large concentric rings off the top-right corner.
@@ -38,8 +42,16 @@ class _BackdropPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = r * 0.06
       ..color = white(0.07);
-    canvas.drawCircle(Offset(size.width * 1.02, -size.height * 0.05), r * 0.42, ring);
-    canvas.drawCircle(Offset(size.width * 1.02, -size.height * 0.05), r * 0.26, ring..color = white(0.06));
+    canvas.drawCircle(
+      Offset(size.width * 1.02, -size.height * 0.05),
+      r * 0.42,
+      ring,
+    );
+    canvas.drawCircle(
+      Offset(size.width * 1.02, -size.height * 0.05),
+      r * 0.26,
+      ring..color = white(0.06),
+    );
 
     // A soft filled circle bottom-left.
     canvas.drawCircle(
@@ -61,5 +73,6 @@ class _BackdropPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BackdropPainter old) => old.opacity != opacity || old.dots != dots;
+  bool shouldRepaint(_BackdropPainter old) =>
+      old.opacity != opacity || old.dots != dots;
 }

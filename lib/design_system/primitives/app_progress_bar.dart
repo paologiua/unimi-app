@@ -6,7 +6,12 @@ import '../tokens/app_radii.dart';
 
 /// A chunky progress bar for a value between 0 and 1.
 class AppProgressBar extends StatelessWidget {
-  const AppProgressBar({super.key, required this.value, this.semanticLabel, this.color});
+  const AppProgressBar({
+    super.key,
+    required this.value,
+    this.semanticLabel,
+    this.color,
+  });
 
   final double value;
   final String? semanticLabel;
@@ -20,14 +25,15 @@ class AppProgressBar extends StatelessWidget {
       semanticsLabel: semanticLabel,
       style: .delta(
         constraints: const BoxConstraints.tightFor(height: 12),
-        trackDecoration: .value(BoxDecoration(
-          color: colors.muted,
-          borderRadius: AppRadii.pillAll,
-        )),
-        fillDecoration: .value(BoxDecoration(
-          color: color ?? colors.primary,
-          borderRadius: AppRadii.pillAll,
-        )),
+        trackDecoration: .value(
+          BoxDecoration(color: colors.muted, borderRadius: AppRadii.pillAll),
+        ),
+        fillDecoration: .value(
+          BoxDecoration(
+            color: color ?? colors.primary,
+            borderRadius: AppRadii.pillAll,
+          ),
+        ),
       ),
     );
   }

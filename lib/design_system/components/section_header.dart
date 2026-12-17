@@ -12,15 +12,15 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-        child: Semantics(
-          header: true,
-          child: Row(
-            children: [
-              Expanded(child: AppText(title, variant: AppTextVariant.subtitle)),
-              if (trailing != null) trailing!,
-            ],
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+    child: Semantics(
+      header: true,
+      child: Row(
+        children: [
+          Expanded(child: AppText(title, variant: AppTextVariant.subtitle)),
+          if (trailing != null) trailing!,
+        ],
+      ),
+    ),
+  );
 }

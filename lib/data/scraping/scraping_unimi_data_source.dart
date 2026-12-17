@@ -9,7 +9,7 @@ import 'package:unimi_app/models/student_data.dart';
 /// unimia portal home page and "Carriera" tab.
 class ScrapingUnimiDataSource implements UnimiDataSource {
   ScrapingUnimiDataSource({Future<CookieJar> Function()? cookieJarFactory})
-      : _cookieJarFactory = cookieJarFactory ?? _persistentCookieJar;
+    : _cookieJarFactory = cookieJarFactory ?? _persistentCookieJar;
 
   static const casLoginUrl = 'https://cas.unimi.it/login';
   static const casLogoutUrl = 'https://cas.unimi.it/logout';
@@ -33,8 +33,9 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
     return PersistCookieJar(storage: FileStorage('${dir.path}/cookies/'));
   }
 
-  Future<UnimiHttpClient> get _http => _client ??=
-      _cookieJarFactory().then((jar) => UnimiHttpClient(cookieJar: jar));
+  Future<UnimiHttpClient> get _http => _client ??= _cookieJarFactory().then(
+    (jar) => UnimiHttpClient(cookieJar: jar),
+  );
 
   static bool _isCasLogin(Uri uri) => uri.toString().startsWith(casLoginUrl);
 
@@ -52,16 +53,22 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
     final http = await _http;
     _cachedHomeHtml = null;
 
-    final loginPage =
-        await http.get(casLoginUrl, queryParameters: {'service': serviceUrl});
+    final loginPage = await http.get(
+      casLoginUrl,
+      queryParameters: {'service': serviceUrl},
+    );
     final fields = UnimiHtmlParser.parseLoginFormFields(loginPage.data ?? '')
       ..['username'] = username
       ..['password'] = password;
 
-    final response = await http.postForm(casLoginUrl, fields, headers: {
-      'Origin': 'https://cas.unimi.it',
-      'Referer': loginPage.realUri.toString(),
-    });
+    final response = await http.postForm(
+      casLoginUrl,
+      fields,
+      headers: {
+        'Origin': 'https://cas.unimi.it',
+        'Referer': loginPage.realUri.toString(),
+      },
+    );
 
     if (_isCasLogin(response.realUri)) {
       throw UnimiHtmlParser.parseLoginError(response.data ?? '');

@@ -15,10 +15,14 @@ class Appear extends StatefulWidget {
 }
 
 class _AppearState extends State<Appear> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: AppMotion.medium);
-  late final Animation<double> _curve =
-      CurvedAnimation(parent: _controller, curve: AppMotion.enter);
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.medium,
+  );
+  late final Animation<double> _curve = CurvedAnimation(
+    parent: _controller,
+    curve: AppMotion.enter,
+  );
 
   @override
   void initState() {
@@ -42,10 +46,13 @@ class _AppearState extends State<Appear> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => FadeTransition(
-        opacity: _curve,
-        child: SlideTransition(
-          position: Tween(begin: const Offset(0, 0.06), end: Offset.zero).animate(_curve),
-          child: widget.child,
-        ),
-      );
+    opacity: _curve,
+    child: SlideTransition(
+      position: Tween(
+        begin: const Offset(0, 0.06),
+        end: Offset.zero,
+      ).animate(_curve),
+      child: widget.child,
+    ),
+  );
 }

@@ -48,7 +48,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       ),
     );
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: const Color(0x00000000)),
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: const Color(0x00000000),
+      ),
       child: splash,
     );
   }

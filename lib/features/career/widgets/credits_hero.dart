@@ -28,17 +28,27 @@ class CreditsHero extends StatelessWidget {
             color: colors.onHero,
             trackColor: const Color(0x33FFFFFF),
             semanticLabel: 'Crediti acquisiti',
-            center: AppText('$percent%', variant: AppTextVariant.headline, color: colors.onHero),
+            center: AppText(
+              '$percent%',
+              variant: AppTextVariant.headline,
+              color: colors.onHero,
+            ),
           ),
           const SizedBox(width: AppSpacing.xl),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppText('Crediti', variant: AppTextVariant.label, color: colors.onHeroMuted),
+                AppText(
+                  'Crediti',
+                  variant: AppTextVariant.label,
+                  color: colors.onHeroMuted,
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 AppText(
-                  planned > 0 ? '${formatCfu(earned)} / ${formatCfu(planned)}' : formatCfu(earned),
+                  planned > 0
+                      ? '${formatCfu(earned)} / ${formatCfu(planned)}'
+                      : formatCfu(earned),
                   variant: AppTextVariant.headline,
                   color: colors.onHero,
                 ),
@@ -47,8 +57,8 @@ class CreditsHero extends StatelessWidget {
                   planned <= 0
                       ? 'CFU acquisiti'
                       : remaining <= 0
-                          ? 'Hai completato il piano. Grande!'
-                          : 'Mancano ${formatCfu(remaining)} CFU al traguardo',
+                      ? 'Hai completato il piano. Grande!'
+                      : 'Mancano ${formatCfu(remaining)} CFU al traguardo',
                   variant: AppTextVariant.bodySmall,
                   color: colors.onHeroMuted,
                 ),

@@ -18,16 +18,17 @@ class UnimiHtmlParser {
       profile: parseProfile(bs),
       curriculum: parseCurriculum(bs),
       career: parseCareer(bs),
-      transcript:
-          careerHtml == null ? Transcript.empty : parseTranscript(careerHtml),
+      transcript: careerHtml == null
+          ? Transcript.empty
+          : parseTranscript(careerHtml),
     );
   }
 
   /// The table of recorded exams in the "Carriera" tab. Its footer holds the
   /// official weighted average and the CFU total.
   static Transcript parseTranscript(String html) {
-    final table =
-        BeautifulSoup(html).find('', selector: '#div_esami_studente table');
+    final table = BeautifulSoup(html)
+        .find('', selector: '#div_esami_studente table');
     if (table == null) return Transcript.empty;
 
     String clean(Bs4Element cell) =>
@@ -38,13 +39,15 @@ class UnimiHtmlParser {
     for (final row in table.findAll('', selector: 'tbody > tr')) {
       final cells = row.findAll('td').map(clean).toList();
       if (cells.length < 5 || cells[0].isEmpty) continue;
-      exams.add(RecordedExam(
-        course: cells[0],
-        sector: cells[1],
-        vote: cells[2],
-        date: cells[3],
-        cfu: number(cells[4]) ?? 0,
-      ));
+      exams.add(
+        RecordedExam(
+          course: cells[0],
+          sector: cells[1],
+          vote: cells[2],
+          date: cells[3],
+          cfu: number(cells[4]) ?? 0,
+        ),
+      );
     }
 
     // Footer: label | (empty) | average | (empty) | CFU.
@@ -70,8 +73,10 @@ class UnimiHtmlParser {
     }
 
     String getDataByKeyword(String keyword) {
-      final elements =
-          bs.findAll('', selector: '#div_profilo > div > div > ul > li');
+      final elements = bs.findAll(
+        '',
+        selector: '#div_profilo > div > div > ul > li',
+      );
       for (final element in elements) {
         final text = element.getText().trim().replaceAll(RegExp(r'\s+'), ' ');
         final parts = text.split(':');
@@ -102,8 +107,10 @@ class UnimiHtmlParser {
   static List<CurriculumData> parseCurriculum(BeautifulSoup bs) {
     // The container id carries a career-code suffix
     // (e.g. "div_pds_carriera_aperto_16852A"), so match it by prefix.
-    final container =
-        bs.find('', selector: 'div[id^="div_pds_carriera_aperto"]');
+    final container = bs.find(
+      '',
+      selector: 'div[id^="div_pds_carriera_aperto"]',
+    );
     final rows = container?.findAll('', selector: 'table > tbody > tr') ?? [];
     return rows.map((row) {
       final cells = row.children;
@@ -117,12 +124,16 @@ class UnimiHtmlParser {
 
   static CareerData parseCareer(BeautifulSoup bs) {
     String getDataByKeyword(String keyword) {
-      final element = bs.find('',
-          selector: '#pt-portlet-content-225 .portlet_container > div');
+      final element = bs.find(
+        '',
+        selector: '#pt-portlet-content-225 .portlet_container > div',
+      );
       if (element == null) return '';
 
-      final regex =
-          RegExp(r'<strong>(.*?)<\/strong>(.*?)<br>', multiLine: true);
+      final regex = RegExp(
+        r'<strong>(.*?)<\/strong>(.*?)<br>',
+        multiLine: true,
+      );
       for (final match in regex.allMatches(element.toString())) {
         final key = match.group(1)?.trim();
         final value = match.group(2)?.trim();
@@ -142,13 +153,22 @@ class UnimiHtmlParser {
     return CareerData(
       recordedExamsNumber:
           int.tryParse(getDataByKeyword('Esami registrati (in piano)')) ?? 0,
-      votesAverage: double.tryParse(
-              getDataByKeyword('Media dei voti (esami in piano)')) ??
+      votesAverage:
+          double.tryParse(
+            getDataByKeyword('Media dei voti (esami in piano)'),
+          ) ??
           0.0,
-      lastRecordedExam:
-          LastRecordedExam(course: course, date: date, vote: vote),
-      totalCfu: double.tryParse(getDataByKeyword(
-              'CFU totali (esami e altre attività in piano e fuori piano)')) ??
+      lastRecordedExam: LastRecordedExam(
+        course: course,
+        date: date,
+        vote: vote,
+      ),
+      totalCfu:
+          double.tryParse(
+            getDataByKeyword(
+              'CFU totali (esami e altre attività in piano e fuori piano)',
+            ),
+          ) ??
           0.0,
     );
   }
@@ -156,8 +176,9 @@ class UnimiHtmlParser {
   /// Hidden fields of the CAS login form (execution, lt, service, ...).
   static Map<String, String> parseLoginFormFields(String html) {
     final fields = <String, String>{};
-    for (final input
-        in BeautifulSoup(html).findAll('input', attrs: {'type': 'hidden'})) {
+    for (final input in BeautifulSoup(
+      html,
+    ).findAll('input', attrs: {'type': 'hidden'})) {
       final name = input.attributes['name'];
       if (name != null && name.isNotEmpty) {
         fields[name] = input.attributes['value'] ?? '';
@@ -179,8 +200,9 @@ class UnimiHtmlParser {
 
     return InvalidCredentialsException(
       title: title.isEmpty ? 'Errore' : title,
-      message:
-          message.isEmpty ? 'Si è verificato un errore imprevisto' : message,
+      message: message.isEmpty
+          ? 'Si è verificato un errore imprevisto'
+          : message,
     );
   }
 }

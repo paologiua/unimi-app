@@ -10,20 +10,25 @@ class CurriculumScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppScaffold(
-        header: const AppDetailHeader(title: 'Piano di studi'),
-        body: StudentDataView(
-          loading: (_) => ListView(
-            physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, 0),
-            children: const [
-              AppSkeleton(height: 72, radius: AppRadii.lg),
-              SizedBox(height: AppSpacing.xl),
-              AppSkeleton(height: 360, radius: AppRadii.lg),
-            ],
-          ),
-          builder: (context, student) => _content(context, student.curriculum),
+    header: const AppDetailHeader(title: 'Piano di studi'),
+    body: StudentDataView(
+      loading: (_) => ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          AppSpacing.md,
+          AppSpacing.page,
+          0,
         ),
-      );
+        children: const [
+          AppSkeleton(height: 72, radius: AppRadii.lg),
+          SizedBox(height: AppSpacing.xl),
+          AppSkeleton(height: 360, radius: AppRadii.lg),
+        ],
+      ),
+      builder: (context, student) => _content(context, student.curriculum),
+    ),
+  );
 
   Widget _content(BuildContext context, List<CurriculumData> courses) {
     if (courses.isEmpty) {
@@ -36,7 +41,12 @@ class CurriculumScreen extends StatelessWidget {
 
     final colors = context.colors;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.xxl),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.md,
+        AppSpacing.page,
+        AppSpacing.xxl,
+      ),
       children: [
         Appear(
           child: AppCard(

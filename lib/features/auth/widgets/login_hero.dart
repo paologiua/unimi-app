@@ -16,7 +16,9 @@ class LoginHero extends StatelessWidget {
     return AnimatedContainer(
       duration: AppMotion.fast,
       curve: AppMotion.enter,
-      constraints: BoxConstraints(minHeight: compact ? 0 : (height * 0.42).clamp(300, 420)),
+      constraints: BoxConstraints(
+        minHeight: compact ? 0 : (height * 0.42).clamp(300, 420),
+      ),
       decoration: BoxDecoration(gradient: colors.heroGradient),
       child: Stack(
         alignment: Alignment.bottomLeft,
@@ -27,7 +29,11 @@ class LoginHero extends StatelessWidget {
             child: Padding(
               // Extra bottom padding: the form panel overlaps the hero.
               padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.page, AppSpacing.xl, AppSpacing.page, AppSpacing.xxl + AppSpacing.xl),
+                AppSpacing.page,
+                AppSpacing.xl,
+                AppSpacing.page,
+                AppSpacing.xxl + AppSpacing.xl,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,

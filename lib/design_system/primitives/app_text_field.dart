@@ -27,9 +27,9 @@ class AppTextField extends StatelessWidget {
     this.textInputAction = TextInputAction.done,
     this.onSubmit,
     this.enabled = true,
-  })  : password = true,
-        keyboardType = TextInputType.visiblePassword,
-        autofillHints = const [AutofillHints.password];
+  }) : password = true,
+       keyboardType = TextInputType.visiblePassword,
+       autofillHints = const [AutofillHints.password];
 
   final String label;
   final TextEditingController? controller;

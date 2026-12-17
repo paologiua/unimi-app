@@ -7,9 +7,9 @@ import 'package:unimi_app/main.dart';
 import 'fakes/fake_unimi_data_source.dart';
 
 Widget app(FakeUnimiDataSource source) => ProviderScope(
-      overrides: [unimiDataSourceProvider.overrideWithValue(source)],
-      child: const UnimiApp(),
-    );
+  overrides: [unimiDataSourceProvider.overrideWithValue(source)],
+  child: const UnimiApp(),
+);
 
 void main() {
   testWidgets('shows the login form without a saved session', (tester) async {
@@ -25,7 +25,10 @@ void main() {
     await tester.pumpWidget(app(FakeUnimiDataSource()));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(EditableText).at(0), FakeUnimiDataSource.validUsername);
+    await tester.enterText(
+      find.byType(EditableText).at(0),
+      FakeUnimiDataSource.validUsername,
+    );
     await tester.enterText(find.byType(EditableText).at(1), 'wrong-password');
     await tester.tap(find.text('Accedi'));
     await tester.pumpAndSettle();
@@ -53,8 +56,11 @@ void main() {
 
     await tester.tap(find.text('Profilo').last);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Esci'), 200,
-        scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(
+      find.text('Esci'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Esci'));
     await tester.pumpAndSettle();

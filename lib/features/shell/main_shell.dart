@@ -20,9 +20,21 @@ class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
 
   static const _items = [
-    AppNavItem(label: 'Home', icon: AppIcons.home, activeIcon: AppIcons.homeActive),
-    AppNavItem(label: 'Carriera', icon: AppIcons.career, activeIcon: AppIcons.careerActive),
-    AppNavItem(label: 'Profilo', icon: AppIcons.profile, activeIcon: AppIcons.profileActive),
+    AppNavItem(
+      label: 'Home',
+      icon: AppIcons.home,
+      activeIcon: AppIcons.homeActive,
+    ),
+    AppNavItem(
+      label: 'Carriera',
+      icon: AppIcons.career,
+      activeIcon: AppIcons.careerActive,
+    ),
+    AppNavItem(
+      label: 'Profilo',
+      icon: AppIcons.profile,
+      activeIcon: AppIcons.profileActive,
+    ),
   ];
 
   @override

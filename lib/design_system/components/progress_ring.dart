@@ -38,7 +38,9 @@ class ProgressRing extends StatelessWidget {
         dimension: size,
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: target),
-          duration: AppMotion.reduced(context) ? Duration.zero : const Duration(milliseconds: 900),
+          duration: AppMotion.reduced(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 900),
           curve: AppMotion.enter,
           builder: (context, progress, child) => CustomPaint(
             painter: _RingPainter(
@@ -49,7 +51,9 @@ class ProgressRing extends StatelessWidget {
             ),
             child: child,
           ),
-          child: Center(child: ExcludeSemantics(child: center ?? const SizedBox.shrink())),
+          child: Center(
+            child: ExcludeSemantics(child: center ?? const SizedBox.shrink()),
+          ),
         ),
       ),
     );
@@ -57,7 +61,12 @@ class ProgressRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.progress, required this.stroke, required this.color, required this.track});
+  _RingPainter({
+    required this.progress,
+    required this.stroke,
+    required this.color,
+    required this.track,
+  });
 
   final double progress;
   final double stroke;
@@ -66,18 +75,29 @@ class _RingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset(stroke / 2, stroke / 2) & Size(size.width - stroke, size.height - stroke);
+    final rect =
+        Offset(stroke / 2, stroke / 2) &
+        Size(size.width - stroke, size.height - stroke);
     final base = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, 0, math.pi * 2, false, base..color = track);
     if (progress > 0) {
-      canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * progress, false, base..color = color);
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        math.pi * 2 * progress,
+        false,
+        base..color = color,
+      );
     }
   }
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.progress != progress || old.color != color || old.track != track || old.stroke != stroke;
+      old.progress != progress ||
+      old.color != color ||
+      old.track != track ||
+      old.stroke != stroke;
 }

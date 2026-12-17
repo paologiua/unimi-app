@@ -3,11 +3,7 @@ class CurriculumData {
   final String course;
   final String cfu;
 
-  CurriculumData({
-    required this.code,
-    required this.course,
-    required this.cfu,
-  });
+  CurriculumData({required this.code, required this.course, required this.cfu});
 
   factory CurriculumData.fromMap(Map<String, String> map) {
     return CurriculumData(

@@ -12,53 +12,62 @@ class CareerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StudentDataView(
-        loading: (_) => const _CareerSkeleton(),
-        builder: _content,
-      );
+    loading: (_) => const _CareerSkeleton(),
+    builder: _content,
+  );
 
   Widget _content(BuildContext context, StudentData data) {
     final colors = context.colors;
     final career = data.career;
     final sections = <Widget>[
-      CreditsHero(earned: career.totalCfu, planned: plannedCfu(data.curriculum)),
-      BentoRow(tiles: [
-        BentoTile(
-          child: StatCard(
-            value: formatAverage(data.average),
-            label: data.hasWeightedAverage
-                ? 'Media ponderata · ${formatAverage(data.transcript.graduationBase)}/110'
-                : 'Media',
-            icon: AppIcons.average,
-            tint: colors.blue,
+      CreditsHero(
+        earned: career.totalCfu,
+        planned: plannedCfu(data.curriculum),
+      ),
+      BentoRow(
+        tiles: [
+          BentoTile(
+            child: StatCard(
+              value: formatAverage(data.average),
+              label: data.hasWeightedAverage
+                  ? 'Media ponderata · ${formatAverage(data.transcript.graduationBase)}/110'
+                  : 'Media',
+              icon: AppIcons.average,
+              tint: colors.blue,
+            ),
           ),
-        ),
-        BentoTile(
-          child: StatCard(
-            value: '${career.recordedExamsNumber}',
-            label: 'Esami registrati',
-            icon: AppIcons.exam,
-            tint: colors.emerald,
+          BentoTile(
+            child: StatCard(
+              value: '${career.recordedExamsNumber}',
+              label: 'Esami registrati',
+              icon: AppIcons.exam,
+              tint: colors.emerald,
+            ),
           ),
-        ),
-      ]),
-      BentoRow(tiles: [
-        BentoTile(
-          child: StatCard(
-            value: '${data.curriculum.length}',
-            label: 'Insegnamenti nel piano',
-            icon: AppIcons.curriculum,
-            tint: colors.violet,
+        ],
+      ),
+      BentoRow(
+        tiles: [
+          BentoTile(
+            child: StatCard(
+              value: '${data.curriculum.length}',
+              label: 'Insegnamenti nel piano',
+              icon: AppIcons.curriculum,
+              tint: colors.violet,
+            ),
           ),
-        ),
-        BentoTile(
-          child: StatCard(
-            value: career.lastRecordedExam.vote.isEmpty ? '—' : career.lastRecordedExam.vote,
-            label: 'Ultimo voto',
-            icon: AppIcons.trophy,
-            tint: colors.amber,
+          BentoTile(
+            child: StatCard(
+              value: career.lastRecordedExam.vote.isEmpty
+                  ? '—'
+                  : career.lastRecordedExam.vote,
+              label: 'Ultimo voto',
+              icon: AppIcons.trophy,
+              tint: colors.amber,
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
       QuickActionCard(
         icon: AppIcons.exam,
         title: 'Libretto',
@@ -79,7 +88,11 @@ class CareerScreen extends StatelessWidget {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(
-            AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.xxl),
+          AppSpacing.page,
+          AppSpacing.md,
+          AppSpacing.page,
+          AppSpacing.xxl,
+        ),
         itemCount: sections.length,
         separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (_, i) => Appear(index: i, child: sections[i]),
@@ -93,16 +106,23 @@ class _CareerSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, 0),
-        children: const [
-          AppSkeleton(height: 164, radius: AppRadii.lg),
-          SizedBox(height: AppSpacing.md),
-          Row(children: [
-            Expanded(child: AppSkeleton(height: 120, radius: AppRadii.lg)),
-            SizedBox(width: AppSpacing.md),
-            Expanded(child: AppSkeleton(height: 120, radius: AppRadii.lg)),
-          ]),
+    physics: const NeverScrollableScrollPhysics(),
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.page,
+      AppSpacing.md,
+      AppSpacing.page,
+      0,
+    ),
+    children: const [
+      AppSkeleton(height: 164, radius: AppRadii.lg),
+      SizedBox(height: AppSpacing.md),
+      Row(
+        children: [
+          Expanded(child: AppSkeleton(height: 120, radius: AppRadii.lg)),
+          SizedBox(width: AppSpacing.md),
+          Expanded(child: AppSkeleton(height: 120, radius: AppRadii.lg)),
         ],
-      );
+      ),
+    ],
+  );
 }

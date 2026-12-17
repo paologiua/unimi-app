@@ -23,14 +23,16 @@ class InfoTileGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppTileGroup(
-        label: label,
-        children: [
-          for (final e in entries)
-            AppTile(
-              leading: e.icon == null ? null : AppIcon(e.icon!, color: context.colors.primaryText),
-              title: e.value.trim().isEmpty ? '—' : e.value,
-              subtitle: e.label,
-            ),
-        ],
-      );
+    label: label,
+    children: [
+      for (final e in entries)
+        AppTile(
+          leading: e.icon == null
+              ? null
+              : AppIcon(e.icon!, color: context.colors.primaryText),
+          title: e.value.trim().isEmpty ? '—' : e.value,
+          subtitle: e.label,
+        ),
+    ],
+  );
 }

@@ -31,18 +31,42 @@ class AppText extends StatelessWidget {
     this.overflow,
   });
 
-  const AppText.display(this.data,
-      {super.key, this.tone, this.color, this.textAlign, this.maxLines, this.overflow})
-      : variant = AppTextVariant.displayLarge;
-  const AppText.headline(this.data,
-      {super.key, this.tone, this.color, this.textAlign, this.maxLines, this.overflow})
-      : variant = AppTextVariant.headline;
-  const AppText.title(this.data,
-      {super.key, this.tone, this.color, this.textAlign, this.maxLines, this.overflow})
-      : variant = AppTextVariant.title;
-  const AppText.caption(this.data,
-      {super.key, this.tone, this.color, this.textAlign, this.maxLines, this.overflow})
-      : variant = AppTextVariant.caption;
+  const AppText.display(
+    this.data, {
+    super.key,
+    this.tone,
+    this.color,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+  }) : variant = AppTextVariant.displayLarge;
+  const AppText.headline(
+    this.data, {
+    super.key,
+    this.tone,
+    this.color,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+  }) : variant = AppTextVariant.headline;
+  const AppText.title(
+    this.data, {
+    super.key,
+    this.tone,
+    this.color,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+  }) : variant = AppTextVariant.title;
+  const AppText.caption(
+    this.data, {
+    super.key,
+    this.tone,
+    this.color,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+  }) : variant = AppTextVariant.caption;
 
   final String data;
   final AppTextVariant variant;
@@ -57,24 +81,26 @@ class AppText extends StatelessWidget {
   final TextOverflow? overflow;
 
   static TextStyle styleOf(AppTextVariant variant) => switch (variant) {
-        AppTextVariant.displayLarge => AppTypography.displayLarge,
-        AppTextVariant.headline => AppTypography.headline,
-        AppTextVariant.title => AppTypography.title,
-        AppTextVariant.subtitle => AppTypography.subtitle,
-        AppTextVariant.body => AppTypography.bodyLarge,
-        AppTextVariant.bodyStrong => AppTypography.bodyStrong,
-        AppTextVariant.bodySmall => AppTypography.bodySmall,
-        AppTextVariant.label => AppTypography.label,
-        AppTextVariant.caption => AppTypography.caption,
-        AppTextVariant.metric => AppTypography.metric,
-      };
+    AppTextVariant.displayLarge => AppTypography.displayLarge,
+    AppTextVariant.headline => AppTypography.headline,
+    AppTextVariant.title => AppTypography.title,
+    AppTextVariant.subtitle => AppTypography.subtitle,
+    AppTextVariant.body => AppTypography.bodyLarge,
+    AppTextVariant.bodyStrong => AppTypography.bodyStrong,
+    AppTextVariant.bodySmall => AppTypography.bodySmall,
+    AppTextVariant.label => AppTypography.label,
+    AppTextVariant.caption => AppTypography.caption,
+    AppTextVariant.metric => AppTypography.metric,
+  };
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final resolvedTone = tone ??
+    final resolvedTone =
+        tone ??
         switch (variant) {
-          AppTextVariant.displayLarge || AppTextVariant.headline => AppTextTone.heading,
+          AppTextVariant.displayLarge ||
+          AppTextVariant.headline => AppTextTone.heading,
           AppTextVariant.caption => AppTextTone.muted,
           _ => AppTextTone.normal,
         };

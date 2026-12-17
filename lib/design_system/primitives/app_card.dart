@@ -23,10 +23,10 @@ class AppCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(AppSpacing.lg),
     AppTint? tint,
     this.semanticLabel,
-  })  : _tint = tint,
-        _kind = tint == null ? _AppCardKind.surface : _AppCardKind.tinted,
-        decorated = false,
-        dots = false;
+  }) : _tint = tint,
+       _kind = tint == null ? _AppCardKind.surface : _AppCardKind.tinted,
+       decorated = false,
+       dots = false;
 
   /// The blue gradient card for the one most important number of a page.
   /// Text inside should use `colors.onHero`.
@@ -38,8 +38,8 @@ class AppCard extends StatelessWidget {
     this.semanticLabel,
     this.decorated = true,
     this.dots = true,
-  })  : _tint = null,
-        _kind = _AppCardKind.hero;
+  }) : _tint = null,
+       _kind = _AppCardKind.hero;
 
   final Widget child;
   final VoidCallback? onPress;
@@ -60,20 +60,20 @@ class AppCard extends StatelessWidget {
     final colors = context.colors;
     final decoration = switch (_kind) {
       _AppCardKind.surface => BoxDecoration(
-          color: colors.card,
-          borderRadius: AppRadii.lgAll,
-          border: Border.all(color: colors.border),
-          boxShadow: AppShadows.elevated(colors),
-        ),
+        color: colors.card,
+        borderRadius: AppRadii.lgAll,
+        border: Border.all(color: colors.border),
+        boxShadow: AppShadows.elevated(colors),
+      ),
       _AppCardKind.tinted => BoxDecoration(
-          color: _tint!.background,
-          borderRadius: AppRadii.lgAll,
-        ),
+        color: _tint!.background,
+        borderRadius: AppRadii.lgAll,
+      ),
       _AppCardKind.hero => BoxDecoration(
-          gradient: colors.heroGradient,
-          borderRadius: AppRadii.lgAll,
-          boxShadow: AppShadows.hero(colors),
-        ),
+        gradient: colors.heroGradient,
+        borderRadius: AppRadii.lgAll,
+        boxShadow: AppShadows.hero(colors),
+      ),
     };
 
     Widget content = Padding(padding: padding, child: child);
@@ -92,6 +92,10 @@ class AppCard extends StatelessWidget {
     );
 
     if (onPress == null) return surface;
-    return AppPressable(onPress: onPress, semanticLabel: semanticLabel, child: surface);
+    return AppPressable(
+      onPress: onPress,
+      semanticLabel: semanticLabel,
+      child: surface,
+    );
   }
 }

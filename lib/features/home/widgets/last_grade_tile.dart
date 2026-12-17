@@ -17,9 +17,16 @@ class LastGradeTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppText('Ultimo voto', variant: AppTextVariant.label, tone: AppTextTone.muted),
+            AppText(
+              'Ultimo voto',
+              variant: AppTextVariant.label,
+              tone: AppTextTone.muted,
+            ),
             SizedBox(height: AppSpacing.sm),
-            AppText("Ancora nessun esame. Il primo è dietro l'angolo!", variant: AppTextVariant.bodySmall),
+            AppText(
+              "Ancora nessun esame. Il primo è dietro l'angolo!",
+              variant: AppTextVariant.bodySmall,
+            ),
           ],
         ),
       );
@@ -33,17 +40,36 @@ class LastGradeTile extends StatelessWidget {
             Row(
               children: [
                 const Expanded(
-                  child: AppText('Ultimo voto', variant: AppTextVariant.label, tone: AppTextTone.muted),
+                  child: AppText(
+                    'Ultimo voto',
+                    variant: AppTextVariant.label,
+                    tone: AppTextTone.muted,
+                  ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-                  decoration: BoxDecoration(color: colors.highlight, borderRadius: AppRadii.pillAll),
-                  child: AppText(exam.vote, variant: AppTextVariant.title, color: colors.onHighlight, maxLines: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.highlight,
+                    borderRadius: AppRadii.pillAll,
+                  ),
+                  child: AppText(
+                    exam.vote,
+                    variant: AppTextVariant.title,
+                    color: colors.onHighlight,
+                    maxLines: 1,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            AppText(titleCase(exam.course), variant: AppTextVariant.bodyStrong, maxLines: 2),
+            AppText(
+              titleCase(exam.course),
+              variant: AppTextVariant.bodyStrong,
+              maxLines: 2,
+            ),
             const SizedBox(height: AppSpacing.xs),
             AppText.caption(exam.date),
           ],

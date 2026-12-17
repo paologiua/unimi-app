@@ -41,6 +41,10 @@ class AppGlass extends StatelessWidget {
       ),
     );
     if (onPress == null) return panel;
-    return AppPressable(onPress: onPress, semanticLabel: semanticLabel, child: panel);
+    return AppPressable(
+      onPress: onPress,
+      semanticLabel: semanticLabel,
+      child: panel,
+    );
   }
 }

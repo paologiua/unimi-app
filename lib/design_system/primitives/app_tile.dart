@@ -43,7 +43,12 @@ class AppTile extends StatelessWidget with FTileMixin {
 
 /// A rounded group of [AppTile]s with an optional label above.
 class AppTileGroup extends StatelessWidget {
-  const AppTileGroup({super.key, required this.children, this.label, this.description});
+  const AppTileGroup({
+    super.key,
+    required this.children,
+    this.label,
+    this.description,
+  });
 
   final List<AppTile> children;
   final String? label;
@@ -51,8 +56,8 @@ class AppTileGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FTileGroup(
-        label: label == null ? null : Text(label!),
-        description: description == null ? null : Text(description!),
-        children: children,
-      );
+    label: label == null ? null : Text(label!),
+    description: description == null ? null : Text(description!),
+    children: children,
+  );
 }

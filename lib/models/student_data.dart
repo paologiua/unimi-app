@@ -18,9 +18,8 @@ class StudentData {
 
   /// The official weighted average when the transcript has it, otherwise the
   /// plain average from the home page.
-  double get average => hasWeightedAverage
-      ? transcript.weightedAverage
-      : career.votesAverage;
+  double get average =>
+      hasWeightedAverage ? transcript.weightedAverage : career.votesAverage;
 
   bool get hasWeightedAverage => transcript.weightedAverage > 0;
 

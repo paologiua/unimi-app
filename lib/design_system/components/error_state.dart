@@ -19,12 +19,12 @@ class ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StateMessage(
-        icon: AppIcons.offline,
-        tint: context.colors.blue,
-        title: title,
-        message: message,
-        actionLabel: 'Riprova',
-        actionIcon: AppIcons.refresh,
-        onAction: onRetry,
-      );
+    icon: AppIcons.offline,
+    tint: context.colors.blue,
+    title: title,
+    message: message,
+    actionLabel: 'Riprova',
+    actionIcon: AppIcons.refresh,
+    onAction: onRetry,
+  );
 }

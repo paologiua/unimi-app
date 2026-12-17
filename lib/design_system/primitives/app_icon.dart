@@ -7,9 +7,14 @@ import '../tokens/app_radii.dart';
 /// A Remix icon. Decorative by default: pass [semanticLabel] when the icon
 /// carries meaning on its own.
 class AppIcon extends StatelessWidget {
-  const AppIcon(this.icon, {super.key, this.size = 22, this.color, this.semanticLabel})
-      : tint = null,
-        boxSize = null;
+  const AppIcon(
+    this.icon, {
+    super.key,
+    this.size = 22,
+    this.color,
+    this.semanticLabel,
+  }) : tint = null,
+       boxSize = null;
 
   /// The icon centred in a rounded pastel square.
   const AppIcon.tinted(
@@ -36,7 +41,9 @@ class AppIcon extends StatelessWidget {
       color: tint?.foreground ?? color,
       semanticLabel: semanticLabel,
     );
-    if (tint == null) return semanticLabel == null ? ExcludeSemantics(child: glyph) : glyph;
+    if (tint == null) {
+      return semanticLabel == null ? ExcludeSemantics(child: glyph) : glyph;
+    }
 
     return Container(
       width: boxSize,

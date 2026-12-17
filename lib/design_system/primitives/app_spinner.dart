@@ -5,10 +5,18 @@ enum AppSpinnerSize { sm, md, lg }
 
 /// Indeterminate loading indicator.
 class AppSpinner extends StatelessWidget {
-  const AppSpinner({super.key, this.size = AppSpinnerSize.md, this.semanticLabel}) : onDark = false;
+  const AppSpinner({
+    super.key,
+    this.size = AppSpinnerSize.md,
+    this.semanticLabel,
+  }) : onDark = false;
 
   /// A white spinner for blue hero surfaces.
-  const AppSpinner.onDark({super.key, this.size = AppSpinnerSize.md, this.semanticLabel}) : onDark = true;
+  const AppSpinner.onDark({
+    super.key,
+    this.size = AppSpinnerSize.md,
+    this.semanticLabel,
+  }) : onDark = true;
 
   final AppSpinnerSize size;
   final String? semanticLabel;
@@ -29,11 +37,11 @@ class AppSpinner extends StatelessWidget {
           ),
         )
       : FCircularProgress(
-        size: switch (size) {
-          AppSpinnerSize.sm => FCircularProgressSizeVariant.sm,
-          AppSpinnerSize.md => FCircularProgressSizeVariant.md,
-          AppSpinnerSize.lg => FCircularProgressSizeVariant.xl,
-        },
-        semanticsLabel: semanticLabel ?? 'Caricamento',
-      );
+          size: switch (size) {
+            AppSpinnerSize.sm => FCircularProgressSizeVariant.sm,
+            AppSpinnerSize.md => FCircularProgressSizeVariant.md,
+            AppSpinnerSize.lg => FCircularProgressSizeVariant.xl,
+          },
+          semanticsLabel: semanticLabel ?? 'Caricamento',
+        );
 }

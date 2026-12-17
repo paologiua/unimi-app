@@ -23,9 +23,9 @@ class AsyncValueView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => value.when(
-        skipLoadingOnRefresh: true,
-        data: (v) => data(context, v),
-        loading: () => loading(context),
-        error: (_, __) => ErrorState(onRetry: onRetry),
-      );
+    skipLoadingOnRefresh: true,
+    data: (v) => data(context, v),
+    loading: () => loading(context),
+    error: (_, __) => ErrorState(onRetry: onRetry),
+  );
 }

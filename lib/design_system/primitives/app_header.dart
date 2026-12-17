@@ -7,8 +7,12 @@ import '../theme/app_theme.dart';
 
 /// The top bar of a root page: a big title (or any widget) on the left.
 class AppHeader extends StatelessWidget {
-  const AppHeader({super.key, this.title, this.titleWidget, this.actions = const []})
-      : assert(title != null || titleWidget != null);
+  const AppHeader({
+    super.key,
+    this.title,
+    this.titleWidget,
+    this.actions = const [],
+  }) : assert(title != null || titleWidget != null);
 
   final String? title;
   final Widget? titleWidget;
@@ -16,10 +20,14 @@ class AppHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FHeader(
-        title: titleWidget ??
-            Text(title!, style: AppTypography.headline.copyWith(color: context.colors.heading)),
-        suffixes: actions,
-      );
+    title:
+        titleWidget ??
+        Text(
+          title!,
+          style: AppTypography.headline.copyWith(color: context.colors.heading),
+        ),
+    suffixes: actions,
+  );
 }
 
 /// The top bar of a pushed page: back button and centred title.
@@ -33,13 +41,16 @@ class AppDetailHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FHeader.nested(
-        title: Text(title, style: AppTypography.title.copyWith(color: context.colors.foreground)),
-        prefixes: [
-          FHeaderAction(
-            icon: const Icon(AppIcons.back),
-            semanticsLabel: 'Indietro',
-            onPress: onBack ?? () => Navigator.of(context).maybePop(),
-          ),
-        ],
-      );
+    title: Text(
+      title,
+      style: AppTypography.title.copyWith(color: context.colors.foreground),
+    ),
+    prefixes: [
+      FHeaderAction(
+        icon: const Icon(AppIcons.back),
+        semanticsLabel: 'Indietro',
+        onPress: onBack ?? () => Navigator.of(context).maybePop(),
+      ),
+    ],
+  );
 }

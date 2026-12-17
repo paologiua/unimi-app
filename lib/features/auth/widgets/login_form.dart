@@ -47,7 +47,10 @@ class _LoginFormState extends State<LoginForm> {
               label: 'Email di Ateneo',
               hint: 'nome.cognome@studenti.unimi.it',
               keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.username, AutofillHints.email],
+              autofillHints: const [
+                AutofillHints.username,
+                AutofillHints.email,
+              ],
               enabled: !widget.loading,
               validator: (value) => (value?.contains('@') ?? false)
                   ? null
@@ -64,7 +67,11 @@ class _LoginFormState extends State<LoginForm> {
                   : 'La password deve avere almeno 8 caratteri.',
             ),
             const SizedBox(height: AppSpacing.xl),
-            AppButton(label: 'Accedi', loading: widget.loading, onPress: _submit),
+            AppButton(
+              label: 'Accedi',
+              loading: widget.loading,
+              onPress: _submit,
+            ),
             const SizedBox(height: AppSpacing.lg),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

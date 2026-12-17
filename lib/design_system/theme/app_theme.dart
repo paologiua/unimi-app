@@ -22,8 +22,9 @@ abstract final class AppTheme {
     final base = c.isDark ? FColors.neutralDark : FColors.neutralLight;
     final colors = base.copyWith(
       brightness: c.brightness,
-      systemOverlayStyle:
-          c.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      systemOverlayStyle: c.isDark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       background: c.background,
       foreground: c.foreground,
       primary: c.primary,
@@ -42,25 +43,37 @@ abstract final class AppTheme {
 
     final typography = FTypography(
       display: FTypeface.inherit(
-          colors: colors, touch: true, fontFamily: AppTypography.display),
+        colors: colors,
+        touch: true,
+        fontFamily: AppTypography.display,
+      ),
       body: FTypeface.inherit(
-          colors: colors, touch: true, fontFamily: AppTypography.body),
+        colors: colors,
+        touch: true,
+        fontFamily: AppTypography.body,
+      ),
     );
 
-    final style = FStyle.inherit(
-            colors: colors, typography: typography, touch: true)
-        .copyWith(
-      borderRadius: const FBorderRadius(
-        xs: BorderRadius.all(Radius.circular(8)),
-        sm: AppRadii.smAll,
-        md: AppRadii.mdAll,
-        lg: AppRadii.lgAll,
-        xl: AppRadii.xlAll,
-      ),
-      shadow: AppShadows.elevated(c),
-      // Headers line up with the content of the page.
-      pagePadding: const .delta(left: AppSpacing.page, right: AppSpacing.page),
-    );
+    final style =
+        FStyle.inherit(
+          colors: colors,
+          typography: typography,
+          touch: true,
+        ).copyWith(
+          borderRadius: const FBorderRadius(
+            xs: BorderRadius.all(Radius.circular(8)),
+            sm: AppRadii.smAll,
+            md: AppRadii.mdAll,
+            lg: AppRadii.lgAll,
+            xl: AppRadii.xlAll,
+          ),
+          shadow: AppShadows.elevated(c),
+          // Headers line up with the content of the page.
+          pagePadding: const .delta(
+            left: AppSpacing.page,
+            right: AppSpacing.page,
+          ),
+        );
 
     return FThemeData(
       touch: true,

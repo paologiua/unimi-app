@@ -11,8 +11,11 @@ part 'student_controller.g.dart';
 class StudentController extends _$StudentController {
   @override
   Future<StudentData> build() async {
-    final loggedIn = ref.watch(authControllerProvider
-        .select((auth) => auth.valueOrNull == AuthStatus.loggedIn));
+    final loggedIn = ref.watch(
+      authControllerProvider.select(
+        (auth) => auth.valueOrNull == AuthStatus.loggedIn,
+      ),
+    );
     if (!loggedIn) throw const SessionExpiredException();
 
     try {

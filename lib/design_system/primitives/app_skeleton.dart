@@ -6,7 +6,12 @@ import '../tokens/app_radii.dart';
 
 /// A placeholder block that gently pulses while content loads.
 class AppSkeleton extends StatefulWidget {
-  const AppSkeleton({super.key, this.width, this.height = 16, this.radius = AppRadii.sm});
+  const AppSkeleton({
+    super.key,
+    this.width,
+    this.height = 16,
+    this.radius = AppRadii.sm,
+  });
 
   final double? width;
   final double height;
@@ -16,7 +21,8 @@ class AppSkeleton extends StatefulWidget {
   State<AppSkeleton> createState() => _AppSkeletonState();
 }
 
-class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStateMixin {
+class _AppSkeletonState extends State<AppSkeleton>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1100),

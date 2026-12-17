@@ -13,9 +13,9 @@ void main() {
 
   ProviderContainer createContainer({bool hasSavedSession = false}) {
     source = FakeUnimiDataSource(hasSavedSession: hasSavedSession);
-    final c = ProviderContainer(overrides: [
-      unimiDataSourceProvider.overrideWithValue(source),
-    ]);
+    final c = ProviderContainer(
+      overrides: [unimiDataSourceProvider.overrideWithValue(source)],
+    );
     addTearDown(c.dispose);
     return c;
   }
@@ -24,14 +24,18 @@ void main() {
 
   test('starts logged out without a saved session', () async {
     container = createContainer();
-    expect(await container.read(authControllerProvider.future),
-        AuthStatus.loggedOut);
+    expect(
+      await container.read(authControllerProvider.future),
+      AuthStatus.loggedOut,
+    );
   });
 
   test('restores a saved session and loads the student data', () async {
     container = createContainer(hasSavedSession: true);
-    expect(await container.read(authControllerProvider.future),
-        AuthStatus.loggedIn);
+    expect(
+      await container.read(authControllerProvider.future),
+      AuthStatus.loggedIn,
+    );
     final student = await container.read(studentControllerProvider.future);
     expect(student.profile.name, 'Mario Rossi');
   });
@@ -41,11 +45,15 @@ void main() {
     await container.read(authControllerProvider.future);
 
     await auth().login(
-        FakeUnimiDataSource.validUsername, FakeUnimiDataSource.validPassword);
+      FakeUnimiDataSource.validUsername,
+      FakeUnimiDataSource.validPassword,
+    );
 
     expect(container.read(authControllerProvider).value, AuthStatus.loggedIn);
-    expect((await container.read(studentControllerProvider.future)).curriculum,
-        hasLength(2));
+    expect(
+      (await container.read(studentControllerProvider.future)).curriculum,
+      hasLength(2),
+    );
   });
 
   test('wrong credentials give an error but stay logged out', () async {

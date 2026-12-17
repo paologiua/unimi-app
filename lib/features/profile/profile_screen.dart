@@ -11,9 +11,9 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => StudentDataView(
-        loading: (_) => const _ProfileSkeleton(),
-        builder: (context, data) => _content(context, ref, data),
-      );
+    loading: (_) => const _ProfileSkeleton(),
+    builder: (context, data) => _content(context, ref, data),
+  );
 
   Widget _content(BuildContext context, WidgetRef ref, StudentData data) {
     final colors = context.colors;
@@ -23,12 +23,22 @@ class ProfileScreen extends ConsumerWidget {
         label: 'Università',
         children: [
           AppTile(
-            leading: AppIcon.tinted(AppIcons.personalData, tint: colors.blue, size: 18, boxSize: 34),
+            leading: AppIcon.tinted(
+              AppIcons.personalData,
+              tint: colors.blue,
+              size: 18,
+              boxSize: 34,
+            ),
             title: 'Dati personali',
             onPress: () => Navigator.of(context).pushNamed('/personal-data'),
           ),
           AppTile(
-            leading: AppIcon.tinted(AppIcons.curriculum, tint: colors.violet, size: 18, boxSize: 34),
+            leading: AppIcon.tinted(
+              AppIcons.curriculum,
+              tint: colors.violet,
+              size: 18,
+              boxSize: 34,
+            ),
             title: 'Piano di studi',
             onPress: () => Navigator.of(context).pushNamed('/curriculum'),
           ),
@@ -50,7 +60,11 @@ class ProfileScreen extends ConsumerWidget {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(
-            AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.xxl),
+          AppSpacing.page,
+          AppSpacing.md,
+          AppSpacing.page,
+          AppSpacing.xxl,
+        ),
         itemCount: sections.length,
         separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.xl),
         itemBuilder: (_, i) => Appear(index: i, child: sections[i]),
@@ -64,12 +78,17 @@ class _ProfileSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, 0),
-        children: const [
-          AppSkeleton(height: 220, radius: AppRadii.lg),
-          SizedBox(height: AppSpacing.xl),
-          AppSkeleton(height: 112, radius: AppRadii.lg),
-        ],
-      );
+    physics: const NeverScrollableScrollPhysics(),
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.page,
+      AppSpacing.md,
+      AppSpacing.page,
+      0,
+    ),
+    children: const [
+      AppSkeleton(height: 220, radius: AppRadii.lg),
+      SizedBox(height: AppSpacing.xl),
+      AppSkeleton(height: 112, radius: AppRadii.lg),
+    ],
+  );
 }

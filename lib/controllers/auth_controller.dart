@@ -23,8 +23,10 @@ class AuthController extends _$AuthController {
       await ref.read(unimiDataSourceProvider).login(username, password);
       state = const AsyncData(AuthStatus.loggedIn);
     } catch (error, stackTrace) {
-      state = AsyncError<AuthStatus>(error, stackTrace)
-          .copyWithPrevious(const AsyncData(AuthStatus.loggedOut));
+      state = AsyncError<AuthStatus>(
+        error,
+        stackTrace,
+      ).copyWithPrevious(const AsyncData(AuthStatus.loggedOut));
     }
   }
 

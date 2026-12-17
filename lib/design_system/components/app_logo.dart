@@ -14,9 +14,18 @@ class AppLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final image = Image.asset('assets/images/logo.png', height: height, semanticLabel: 'unimia');
-    final tint = onDark ? colors.onHero : (colors.isDark ? colors.foreground : null);
+    final image = Image.asset(
+      'assets/images/logo.png',
+      height: height,
+      semanticLabel: 'unimia',
+    );
+    final tint = onDark
+        ? colors.onHero
+        : (colors.isDark ? colors.foreground : null);
     if (tint == null) return image;
-    return ColorFiltered(colorFilter: ColorFilter.mode(tint, BlendMode.srcIn), child: image);
+    return ColorFiltered(
+      colorFilter: ColorFilter.mode(tint, BlendMode.srcIn),
+      child: image,
+    );
   }
 }
