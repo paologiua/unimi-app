@@ -74,8 +74,12 @@ class UnimiRepository extends _$UnimiRepository {
   }
 
   List<CurriculumData> getCurriculumData() {
+    // The container id now carries a career-code suffix
+    // (e.g. "div_pds_carriera_aperto_16852A"), so match it by prefix.
+    final container =
+        bs?.find('', selector: 'div[id^="div_pds_carriera_aperto"]');
     final elements =
-        bs?.findAll('#div_pds_carriera_aperto > table > tbody > tr') ?? [];
+        container?.findAll('', selector: 'table > tbody > tr') ?? [];
     return elements.map((element) {
       final children = element.children;
       final code = children.isNotEmpty ? children[0].getText().trim() : '';
