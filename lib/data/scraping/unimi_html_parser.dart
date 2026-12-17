@@ -2,18 +2,31 @@ import 'package:beautiful_soup_dart/beautiful_soup.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/career_data.dart';
 import 'package:unimi_app/models/curriculum_data.dart';
+import 'package:unimi_app/models/exam_booking.dart';
+import 'package:unimi_app/models/fees.dart';
 import 'package:unimi_app/models/last_exam.dart';
+import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/profile_data.dart';
 import 'package:unimi_app/models/student_data.dart';
+import 'package:unimi_app/models/student_status.dart';
 import 'package:unimi_app/models/transcript.dart';
+import 'package:unimi_app/models/uni_event.dart';
 
 /// Turns unimia HTML pages into domain models. Pure functions, no I/O.
 class UnimiHtmlParser {
   const UnimiHtmlParser._();
 
-  /// [html] is the portal home page, [careerHtml] the "Carriera" tab.
-  static StudentData parseStudentData(String html, {String? careerHtml}) {
+  /// [html] is the portal home page, [careerHtml] the "Carriera" tab and
+  /// [bookingsHtml] the detailed view of the exam registrations.
+  static StudentData parseStudentData(
+    String html, {
+    String? careerHtml,
+    String? bookingsHtml,
+  }) {
     final bs = BeautifulSoup(html);
+    final detailedBookings = bookingsHtml == null
+        ? const <ExamBooking>[]
+        : parseBookingsTable(bookingsHtml);
     return StudentData(
       profile: parseProfile(bs),
       curriculum: parseCurriculum(bs),
@@ -21,7 +34,214 @@ class UnimiHtmlParser {
       transcript: careerHtml == null
           ? Transcript.empty
           : parseTranscript(careerHtml),
+      bookings: detailedBookings.isNotEmpty
+          ? detailedBookings
+          : parseBookedCourses(bs),
+      status: parseStatus(bs),
+      fees: parseFees(bs),
+      events: parseEvents(bs),
+      notices: parseNotices(bs),
     );
+  }
+
+  static String _text(Bs4Element? element) =>
+      element?.getText().replaceAll(RegExp(r'\s+'), ' ').trim() ?? '';
+
+  static final _date = RegExp(r'\d{2}/\d{2}/\d{4}');
+
+  /// The URL of the detailed exam registrations view, linked from the home
+  /// page ("Vedi iscrizioni"). Null if the link is missing.
+  static String? bookingsUrl(String homeHtml) {
+    final match = RegExp(r"pt_310\.request\('([^']*esami2\.html[^']*)'")
+        .firstMatch(homeHtml);
+    return match?.group(1)!.replaceAll('&amp;', '&');
+  }
+
+  /// Names of the registered exams, from the home page (no dates).
+  static List<ExamBooking> parseBookedCourses(BeautifulSoup bs) => [
+    for (final item in bs.findAll(
+      '',
+      selector: '#pt-portlet-content-310 .floatLeft li',
+    ))
+      if (_text(item) case final course when course.isNotEmpty)
+        ExamBooking(course: course),
+  ];
+
+  /// The table of the detailed registrations view: course, date and time,
+  /// place, teacher, position. Columns are found by their header.
+  static List<ExamBooking> parseBookingsTable(String html) {
+    final table = BeautifulSoup(html)
+        .find('', selector: '#appelli_advanced table');
+    if (table == null) return const [];
+
+    final headers = table.findAll('th').map(_text).toList();
+    int column(String name) =>
+        headers.indexWhere((h) => h.toUpperCase().startsWith(name));
+    final course = column('INSEGNAMENTO');
+    final date = column('DATA');
+    final place = column('LUOGO');
+    final teacher = column('DOCENTE');
+    final position = column('POSIZ');
+
+    final bookings = <ExamBooking>[];
+    for (final row in table.findAll('tr')) {
+      final cells = row.findAll('td').map(_text).toList();
+      String cell(int i) => i >= 0 && i < cells.length ? cells[i] : '';
+      if (cell(course).isEmpty) continue;
+      final when = cell(date);
+      bookings.add(
+        ExamBooking(
+          course: cell(course),
+          date: _date.firstMatch(when)?.group(0) ?? '',
+          time:
+              RegExp(r'\d{1,2}[:.]\d{2}')
+                  .firstMatch(when)
+                  ?.group(0)
+                  ?.replaceAll('.', ':') ??
+              '',
+          place: cell(place),
+          teacher: cell(teacher),
+          position: cell(position),
+        ),
+      );
+    }
+    return bookings;
+  }
+
+  /// Badge, part-time and exam results waiting for acceptance.
+  static StudentStatus parseStatus(BeautifulSoup bs) {
+    final badge = bs
+        .findAll('', selector: '#div_carta span')
+        .map(_text)
+        .firstWhere((t) => t.toLowerCase().contains('badge'), orElse: () => '');
+
+    // The portal puts <td> cells in a <tbody> with no <table>, so the parser
+    // drops the cells: read the block's text instead.
+    final partTime =
+        RegExp(r'Stato:\s*([^.]*\.?)')
+            .firstMatch(_text(bs.find('', selector: '#pt-portlet-content-362')))
+            ?.group(1)
+            ?.trim() ??
+        '';
+
+    final results = bs.find('', selector: '#div_verbali_web');
+    final noneWaiting =
+        results == null ||
+        _text(results).toLowerCase().contains('non hai esiti');
+    final pending = noneWaiting
+        ? const <String>[]
+        : [
+            for (final row in results.findAll('', selector: 'li, tr'))
+              if (row.name == 'li'
+                      ? _text(row)
+                      : row
+                            .findAll('td')
+                            .map(_text)
+                            .where((t) => t.isNotEmpty)
+                            .join(' · ')
+                  case final text when text.isNotEmpty)
+                text,
+          ];
+
+    return StudentStatus(
+      badge: badge,
+      partTime: partTime,
+      hasPendingResults: !noneWaiting,
+      pendingResults: pending,
+    );
+  }
+
+  /// Tuition fees of the current academic year, with the office's notes.
+  static Fees parseFees(BeautifulSoup bs) {
+    final list = bs.find('', selector: '#lista-tasse');
+    if (list == null) return Fees.empty;
+
+    double euro(String text) =>
+        double.tryParse(
+          text
+              .replaceAll(RegExp(r'[^\d,.]'), '')
+              .replaceAll('.', '')
+              .replaceAll(',', '.'),
+        ) ??
+        0;
+
+    final items = <Fee>[];
+    for (final row in list.findAll('', selector: 'tbody tr')) {
+      final cells = row.findAll('td').map(_text).toList();
+      if (cells.length < 6 || cells[0].isEmpty) continue;
+      items.add(
+        Fee(
+          reason: cells[0],
+          installment: cells[1],
+          due: euro(cells[2]),
+          paid: euro(cells[3]),
+          paymentDate: RegExp(r'\d').hasMatch(cells[4]) ? cells[4] : '',
+          toPay: euro(cells[5]),
+        ),
+      );
+    }
+
+    return Fees(
+      academicYear: _text(list.find('h4'))
+          .replaceFirst(RegExp(r'^Anno accademico:\s*'), ''),
+      items: items,
+      messages: [
+        for (final item in bs.findAll('', selector: '#lista-messaggi li'))
+          if (_text(item) case final text when text.isNotEmpty) text,
+      ],
+    );
+  }
+
+  /// Upcoming labs and seminars. The portal repeats some lines: duplicates
+  /// are dropped.
+  static List<UniEvent> parseEvents(BeautifulSoup bs) {
+    final line = RegExp(
+      r'^(.*?)\s+-\s+Data:\s*(\d{2}/\d{2}/\d{4})\s*(?:-\s*(.*?))?\s*'
+      r'ISCRIZIONE\s+dal\s+(\d{2}/\d{2}/\d{4})\s+al\s+(\d{2}/\d{2}/\d{4})',
+      caseSensitive: false,
+    );
+    final seen = <String>{};
+    final events = <UniEvent>[];
+    for (final item in bs.findAll(
+      '',
+      selector: '#div_prossimicontenitori li',
+    )) {
+      final text = _text(item);
+      if (text.isEmpty || !seen.add(text)) continue;
+      final match = line.firstMatch(text);
+      events.add(
+        match == null
+            ? UniEvent(title: text)
+            : UniEvent(
+                title: match.group(1)!.trim(),
+                date: match.group(2)!,
+                place: match.group(3)?.trim() ?? '',
+                registrationFrom: match.group(4)!,
+                registrationTo: match.group(5)!,
+              ),
+      );
+    }
+    return events;
+  }
+
+  /// Notices from the "Avvisi - studenti" box.
+  static List<Notice> parseNotices(BeautifulSoup bs) {
+    final notices = <Notice>[];
+    for (final item in bs.findAll(
+      '',
+      selector: '#pt-portlet-content-352 .portlet_container > div',
+    )) {
+      final title = _text(item.find('label'));
+      if (title.isEmpty) continue;
+      final content = item.find('', selector: '.content');
+      final link = content?.find('a');
+      var body = _text(content);
+      if (link != null) body = body.replaceAll(_text(link), '').trim();
+      notices.add(
+        Notice(title: title, body: body, url: link?.attributes['href'] ?? ''),
+      );
+    }
+    return notices;
   }
 
   /// The table of recorded exams in the "Carriera" tab. Its footer holds the

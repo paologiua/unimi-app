@@ -1,14 +1,23 @@
 import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/career_data.dart';
 import 'package:unimi_app/models/curriculum_data.dart';
+import 'package:unimi_app/models/exam_booking.dart';
+import 'package:unimi_app/models/fees.dart';
 import 'package:unimi_app/models/last_exam.dart';
+import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/profile_data.dart';
 import 'package:unimi_app/models/student_data.dart';
+import 'package:unimi_app/models/student_status.dart';
 import 'package:unimi_app/models/transcript.dart';
+import 'package:unimi_app/models/uni_event.dart';
 
 /// In-memory [UnimiDataSource] with invented data, for tests.
 class FakeUnimiDataSource implements UnimiDataSource {
-  FakeUnimiDataSource({this.hasSavedSession = false});
+  FakeUnimiDataSource({this.hasSavedSession = false, StudentData? student})
+    : student = student ?? sampleStudent;
+
+  /// What [fetchStudentData] returns.
+  final StudentData student;
 
   static const validUsername = 'mario.rossi@studenti.unimi.it';
   static const validPassword = 'password123';
@@ -35,7 +44,7 @@ class FakeUnimiDataSource implements UnimiDataSource {
   Future<StudentData> fetchStudentData() async {
     fetchCount++;
     if (sessionExpired) throw const SessionExpiredException();
-    return sampleStudent;
+    return student;
   }
 
   @override
@@ -92,4 +101,52 @@ final sampleStudent = StudentData(
     weightedAverage: 28.2,
     totalCfu: 15,
   ),
+  bookings: const [
+    ExamBooking(
+      course: 'RETI DI CALCOLATORI',
+      date: '20/01/2027',
+      time: '09:30',
+      place: 'Aula 201',
+    ),
+  ],
+  status: const StudentStatus(
+    badge: 'Il tuo badge Carta La Statale è attivo per i servizi universitari.',
+    partTime: 'Non risultano iscrizioni a tempo parziale.',
+  ),
+  fees: const Fees(
+    academicYear: '2026 - 2027',
+    items: [
+      Fee(
+        reason: 'CONTRIB. REGIONE LOMBARDIA',
+        installment: '1',
+        due: 140,
+        paid: 140,
+        paymentDate: '01-10-2026',
+        toPay: 0,
+      ),
+      Fee(
+        reason: 'CONTR.2 RATA',
+        installment: '2',
+        due: 200,
+        paid: 0,
+        toPay: 200,
+      ),
+    ],
+    messages: ['Puoi pagare la seconda rata entro la scadenza 02/02/2027.'],
+  ),
+  events: const [
+    UniEvent(
+      title: 'Laboratorio di Robotica',
+      date: '07/01/2027',
+      place: 'Aula 3',
+      registrationFrom: '12/10/2026',
+      registrationTo: '09/11/2026',
+    ),
+  ],
+  notices: const [
+    Notice(
+      title: 'Chiusura biblioteche',
+      body: 'Le biblioteche resteranno chiuse il 24 dicembre.',
+    ),
+  ],
 );

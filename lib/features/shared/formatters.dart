@@ -62,3 +62,31 @@ String firstName(String fullName) {
   final parts = fullName.trim().split(RegExp(r'\s+'));
   return parts.isEmpty || parts.first.isEmpty ? '' : titleCase(parts.first);
 }
+
+final _euro = NumberFormat.currency(locale: 'it', symbol: '€');
+final _euroWhole = NumberFormat.currency(
+  locale: 'it',
+  symbol: '€',
+  decimalDigits: 0,
+);
+
+/// 200 → "200 €"; 12.5 → "12,50 €".
+String formatEuro(double value) =>
+    (value == value.roundToDouble() ? _euroWhole : _euro).format(value);
+
+/// How far [day] is from [today], for exam countdowns: "Oggi", "Domani",
+/// "Tra 5 giorni", or "" once it has passed.
+String daysUntil(DateTime day, {DateTime? today}) {
+  final now = today ?? DateTime.now();
+  final days = DateTime(
+    day.year,
+    day.month,
+    day.day,
+  ).difference(DateTime(now.year, now.month, now.day)).inDays;
+  return switch (days) {
+    < 0 => '',
+    0 => 'Oggi',
+    1 => 'Domani',
+    _ => 'Tra $days giorni',
+  };
+}

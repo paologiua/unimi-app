@@ -1,19 +1,34 @@
 import 'profile_data.dart';
 import 'curriculum_data.dart';
 import 'career_data.dart';
+import 'exam_booking.dart';
+import 'fees.dart';
+import 'notice.dart';
+import 'student_status.dart';
 import 'transcript.dart';
+import 'uni_event.dart';
 
 class StudentData {
   final ProfileData profile;
   final List<CurriculumData> curriculum;
   final CareerData career;
   final Transcript transcript;
+  final List<ExamBooking> bookings;
+  final StudentStatus status;
+  final Fees fees;
+  final List<UniEvent> events;
+  final List<Notice> notices;
 
   StudentData({
     required this.profile,
     required this.curriculum,
     required this.career,
     this.transcript = Transcript.empty,
+    this.bookings = const [],
+    this.status = StudentStatus.empty,
+    this.fees = Fees.empty,
+    this.events = const [],
+    this.notices = const [],
   });
 
   /// The official weighted average when the transcript has it, otherwise the

@@ -3,6 +3,8 @@ import 'package:unimi_app/design_system/design_system.dart';
 import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/features/shared/student_data_view.dart';
 import 'package:unimi_app/models/profile_data.dart';
+import 'package:unimi_app/models/student_data.dart';
+import 'package:unimi_app/models/student_status.dart';
 
 class PersonalDataScreen extends StatelessWidget {
   const PersonalDataScreen({super.key});
@@ -12,11 +14,13 @@ class PersonalDataScreen extends StatelessWidget {
     header: const AppDetailHeader(title: 'Dati personali'),
     body: StudentDataView(
       loading: (_) => const _ListSkeleton(),
-      builder: (context, student) => _content(student.profile),
+      builder: (context, student) => _content(student),
     ),
   );
 
-  Widget _content(ProfileData data) {
+  Widget _content(StudentData student) {
+    final ProfileData data = student.profile;
+    final StudentStatus status = student.status;
     final groups = [
       InfoTileGroup(
         label: 'Studente',
@@ -51,6 +55,16 @@ class PersonalDataScreen extends StatelessWidget {
             data.lastEnrolmentYear,
             icon: AppIcons.calendar,
           ),
+          InfoEntry('Regime', switch (status.fullTime) {
+            true => 'Tempo pieno',
+            false => status.partTime,
+            null => '',
+          }, icon: AppIcons.time),
+          InfoEntry('Carta La Statale', switch (status.badgeActive) {
+            true => 'Attiva',
+            false => status.badge,
+            null => '',
+          }, icon: AppIcons.badge),
         ],
       ),
       InfoTileGroup(

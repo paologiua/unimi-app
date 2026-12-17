@@ -30,7 +30,51 @@ const homeHtml = '''
     </tbody>
   </table>
 </div>
+<div id="div_carta" class="portlet_container bg1"><span></span><span>Il tuo badge Carta La Statale è attivo per i servizi universitari. <br></span><span>Hai smarrito il tuo badge?</span></div>
+<div class="customappText" id="pt-portlet-content-362"><div class="portlet_container bg1"><tbody><tr>
+  <td><strong>Matricola: </strong><span>123456</span></td> <br>
+  <td><strong>Stato: </strong><span>Non risultano iscrizioni a tempo parziale.</span></td>
+  <td><span style="display: none">FT</span></td>
+</tr></tbody></div></div>
+<div class="customappText" id="pt-portlet-content-310"><div class="portlet_container bg2"><div class="easyClearing">
+  <div class="floatLeft"><p><strong>Hai effettuato </strong> 2 iscrizione/i:</p>
+    <ul><li>ALGORITMI AVANZATI</li><li>BASI DI DATI</li></ul></div>
+  <div class="floatRight"><p><h4>Appelli</h4></p></div>
+</div></div>
+<div class="div_dettagli_basic"><span class="extended"><a href="javascript:void(pt_310.request('https://unimia.unimi.it/portal/server.pt/gateway/PTARGS_0_0_310_207_0_43/http%3B/portlets.alui.unimi.it%3B8880/portale_utenti_cocoon_portlet/esami2.html?extended-view=true&amp;questionari=true'));">Vedi iscrizioni</a></span></div></div>
+<div id="div_link_iscrizioni_contenitori"><p>Prossimi laboratori e seminari:</p><div id="div_prossimicontenitori"><ul>
+  <li>Laboratorio di Robotica - Data: 07/01/2027 - Aula 3 ISCRIZIONE dal 12/10/2026 al 09/11/2026</li>
+  <li>Laboratorio di Robotica - Data: 07/01/2027 - Aula 3 ISCRIZIONE dal 12/10/2026 al 09/11/2026</li>
+  <li>Seminario sulla sicurezza - Data: 18/12/2026 ISCRIZIONE dal 15/10/2026 al 01/12/2026</li>
+</ul></div></div>
+<div id="div_verbali_web" class="portlet_container bg2"><div class="bordedtop"><p><h4>Se devi accettare o rifiutare un voto puoi farlo entro 10 giorni.</h4></p></div><div>Non hai esiti d'esame in attesa di accettazione</div></div>
+<div class="portlet_container bg3" id="div_situazione_amministrativa"><div id="lista-tasse"><h4>Anno accademico: 2026 - 2027</h4><table><thead><tr><th>Causale tasse</th><th>Rata</th><th>Importo dovuto</th><th>Importo pagato</th><th>Data pagamento</th><th>Importo da pagare</th></tr></thead><tbody>
+  <tr><td>CONTRIB. REGIONE LOMBARDIA </td><td>1 </td><td>140 euro</td><td>140 euro</td><td>01-10-2026 </td><td>0 euro</td></tr>
+  <tr><td>CONTR.2 RATA </td><td>2 </td><td>1.250,50 euro</td><td>0 euro</td><td>-- </td><td>1.250,50 euro</td></tr>
+</tbody></table></div>
+<div id="lista-messaggi"><ul><li>E' possibile pagare la seconda rata un mese prima della scadenza 02/02/2027. </li></ul></div></div>
+<div class="customappText" id="pt-portlet-content-352"><div class="portlet_container_outer"><div class="portlet_container bg1">
+  <div><label>Chiusura biblioteche</label><i></i><div class="content"><span><p>Le biblioteche resteranno chiuse il 24 dicembre.</p></span></div></div>
+  <div><label>Graduatoria borse</label><i></i><div class="content"><span><p>Sono state pubblicate le graduatorie.</p></span><a href="https://www.unimi.it/avviso">Vedi dettagli</a></div></div>
+  <a href="https://www.unimi.it/it/node/7704/">Tutti gli avvisi</a>
+</div></div></div>
 </body></html>
+''';
+
+const bookingsHtml = '''
+<div class="portlet_container_outer"><div class="dettagli_expanded" id="appelli_advanced"><table summary="Iscrizioni agli esami">
+<caption class="prefCaption">Iscrizioni agli appelli non trascorsi:</caption>
+<tr><th>INSEGNAMENTO</th><th>DATA</th><th>LUOGO</th><th>DOCENTE</th><th>POSIZ.</th><th>AVVISI</th><th>RIEPILOGO</th></tr>
+<tr><td>ALGORITMI AVANZATI</td><td>20/01/2027<br/>ore 09:30</td><td>Aula 201</td><td>Anna Bianchi</td><td>4</td><td/><td><a href="#">PDF</a></td></tr>
+<tr><td>BASI DI DATI</td><td>03/02/2027<br/>ore 14:00</td><td/><td>Luca Verdi</td><td>12</td><td/><td><a href="#">PDF</a></td></tr>
+</table></div></div>
+''';
+
+const pendingResultsHtml = '''
+<html><body><div id="div_verbali_web" class="portlet_container bg2"><table>
+<tr><th>Insegnamento</th><th>Voto</th></tr>
+<tr><td>ALGORITMI AVANZATI</td><td>28</td></tr>
+</table></div></body></html>
 ''';
 
 const careerHtml = '''
@@ -131,11 +175,133 @@ void main() {
     expect(data.transcript.exams, hasLength(3));
   });
 
+  test('finds the detailed bookings URL in the home page', () {
+    expect(
+      UnimiHtmlParser.bookingsUrl(homeHtml),
+      'https://unimia.unimi.it/portal/server.pt/gateway/PTARGS_0_0_310_207_0_43/'
+      'http%3B/portlets.alui.unimi.it%3B8880/portale_utenti_cocoon_portlet/'
+      'esami2.html?extended-view=true&questionari=true',
+    );
+    expect(UnimiHtmlParser.bookingsUrl('<html></html>'), isNull);
+  });
+
+  test('parses the detailed exam bookings', () {
+    final bookings = UnimiHtmlParser.parseBookingsTable(bookingsHtml);
+    expect(
+      bookings.map(
+        (b) => [b.course, b.date, b.time, b.place, b.teacher, b.position],
+      ),
+      [
+        [
+          'ALGORITMI AVANZATI',
+          '20/01/2027',
+          '09:30',
+          'Aula 201',
+          'Anna Bianchi',
+          '4',
+        ],
+        ['BASI DI DATI', '03/02/2027', '14:00', '', 'Luca Verdi', '12'],
+      ],
+    );
+    expect(bookings.first.day, DateTime(2027, 1, 20));
+  });
+
+  test('falls back to the booked course names of the home page', () {
+    final data = UnimiHtmlParser.parseStudentData(homeHtml);
+    expect(data.bookings.map((b) => b.course), [
+      'ALGORITMI AVANZATI',
+      'BASI DI DATI',
+    ]);
+    expect(data.bookings.first.date, isEmpty);
+
+    final detailed = UnimiHtmlParser.parseStudentData(
+      homeHtml,
+      bookingsHtml: bookingsHtml,
+    );
+    expect(detailed.bookings.first.time, '09:30');
+  });
+
+  test('parses badge, part-time and pending results', () {
+    final status = UnimiHtmlParser.parseStatus(BeautifulSoup(homeHtml));
+    expect(status.badgeActive, isTrue);
+    expect(status.fullTime, isTrue);
+    expect(status.partTime, 'Non risultano iscrizioni a tempo parziale.');
+    expect(status.hasPendingResults, isFalse);
+
+    final pending = UnimiHtmlParser.parseStatus(
+      BeautifulSoup(pendingResultsHtml),
+    );
+    expect(pending.hasPendingResults, isTrue);
+    expect(pending.pendingResults, ['ALGORITMI AVANZATI · 28']);
+  });
+
+  test('parses the tuition fees', () {
+    final fees = UnimiHtmlParser.parseFees(BeautifulSoup(homeHtml));
+    expect(fees.academicYear, '2026 - 2027');
+    expect(
+      fees.items.map(
+        (f) => [f.reason, f.installment, f.due, f.paid, f.paymentDate, f.toPay],
+      ),
+      [
+        ['CONTRIB. REGIONE LOMBARDIA', '1', 140.0, 140.0, '01-10-2026', 0.0],
+        ['CONTR.2 RATA', '2', 1250.5, 0.0, '', 1250.5],
+      ],
+    );
+    expect(fees.toPay, 1250.5);
+    expect(fees.nextDeadline, '02/02/2027');
+  });
+
+  test('parses upcoming events without duplicates', () {
+    final events = UnimiHtmlParser.parseEvents(BeautifulSoup(homeHtml));
+    expect(
+      events.map(
+        (e) => [e.title, e.date, e.place, e.registrationFrom, e.registrationTo],
+      ),
+      [
+        [
+          'Laboratorio di Robotica',
+          '07/01/2027',
+          'Aula 3',
+          '12/10/2026',
+          '09/11/2026',
+        ],
+        [
+          'Seminario sulla sicurezza',
+          '18/12/2026',
+          '',
+          '15/10/2026',
+          '01/12/2026',
+        ],
+      ],
+    );
+  });
+
+  test('parses the notices', () {
+    final notices = UnimiHtmlParser.parseNotices(BeautifulSoup(homeHtml));
+    expect(notices.map((n) => [n.title, n.body, n.url]), [
+      [
+        'Chiusura biblioteche',
+        'Le biblioteche resteranno chiuse il 24 dicembre.',
+        '',
+      ],
+      [
+        'Graduatoria borse',
+        'Sono state pubblicate le graduatorie.',
+        'https://www.unimi.it/avviso',
+      ],
+    ]);
+  });
+
   test('returns empty data for an unrelated page', () {
     final data = UnimiHtmlParser.parseStudentData('<html></html>');
     expect(data.profile.name, '');
     expect(data.curriculum, isEmpty);
     expect(data.career.recordedExamsNumber, 0);
+    expect(data.bookings, isEmpty);
+    expect(data.status.hasPendingResults, isFalse);
+    expect(data.fees.items, isEmpty);
+    expect(data.events, isEmpty);
+    expect(data.notices, isEmpty);
   });
 
   test('reads only the hidden fields of the login form', () {

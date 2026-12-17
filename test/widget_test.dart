@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:unimi_app/data/unimi_data_source_provider.dart';
 import 'package:unimi_app/main.dart';
 
+import 'package:unimi_app/design_system/design_system.dart';
+import 'package:unimi_app/models/student_data.dart';
+import 'package:unimi_app/models/student_status.dart';
+
 import 'fakes/fake_unimi_data_source.dart';
 
 Widget app(FakeUnimiDataSource source) => ProviderScope(
@@ -93,6 +97,109 @@ void main() {
     final latest = tester.getTopLeft(find.text('Algoritmi Avanzati')).dy;
     final older = tester.getTopLeft(find.text('Basi di Dati')).dy;
     expect(latest, lessThan(older));
+  });
+
+  /// Brings [finder] into view on the Home list, then taps it. If it is not
+  /// built yet, the list is found from a tile on screen and pinned once,
+  /// since that tile may scroll away.
+  Future<void> scrollAndTap(WidgetTester tester, Finder finder) async {
+    if (finder.evaluate().isEmpty) {
+      final list = find
+          .ancestor(
+            of: find.text('Esami registrati'),
+            matching: find.byType(Scrollable),
+          )
+          .evaluate()
+          .first;
+      await tester.scrollUntilVisible(
+        finder,
+        200,
+        scrollable: find.byElementPredicate((element) => element == list),
+      );
+    }
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows upcoming exams and the fees on the home page', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Prossimi esami'), findsOneWidget);
+    expect(find.text('Reti di Calcolatori'), findsOneWidget);
+    expect(find.text('20/01/2027 · ore 09:30 · Aula 201'), findsOneWidget);
+    expect(find.text('Hai esiti da accettare'), findsNothing);
+
+    await scrollAndTap(tester, find.text('Da pagare: 200\u00a0€'));
+    expect(find.text('Tasse'), findsOneWidget);
+    expect(find.text('Scadenza 02/02/2027'), findsOneWidget);
+    expect(find.text('Anno accademico 2026 - 2027'), findsOneWidget);
+    expect(find.text('Rata 1 · Pagata il 01-10-2026'), findsOneWidget);
+    expect(find.text('Rata 2 · Da pagare'), findsOneWidget);
+  });
+
+  testWidgets('warns about exam results to accept', (tester) async {
+    final student = StudentData(
+      profile: sampleStudent.profile,
+      curriculum: sampleStudent.curriculum,
+      career: sampleStudent.career,
+      status: const StudentStatus(
+        hasPendingResults: true,
+        pendingResults: ['ALGORITMI AVANZATI · 28'],
+      ),
+    );
+    await tester.pumpWidget(
+      app(FakeUnimiDataSource(hasSavedSession: true, student: student)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hai esiti da accettare'), findsOneWidget);
+    expect(find.text('ALGORITMI AVANZATI · 28'), findsOneWidget);
+    expect(find.text('Prossimi esami'), findsNothing);
+  });
+
+  testWidgets('opens notices and events from the home page', (tester) async {
+    await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Avvisi'));
+    expect(find.text('Chiusura biblioteche'), findsOneWidget);
+    await tester.tap(find.byIcon(AppIcons.back));
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Laboratori e seminari'));
+    expect(find.text('Laboratorio di Robotica'), findsOneWidget);
+    expect(
+      find.text('07/01/2027 · Aula 3\nIscrizioni dal 12/10/2026 al 09/11/2026'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows study regime and badge in the personal data', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Dati personali'));
+    await tester.scrollUntilVisible(
+      find.text('Carta La Statale'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    final regime = find.ancestor(
+      of: find.text('Regime'),
+      matching: find.byType(AppTile),
+    );
+    expect(
+      find.descendant(of: regime, matching: find.text('Tempo pieno')),
+      findsOneWidget,
+    );
+    expect(find.text('Attiva'), findsOneWidget);
   });
 
   testWidgets('builds in dark mode', (tester) async {

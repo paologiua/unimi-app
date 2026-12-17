@@ -1,8 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:unimi_app/design_system/design_system.dart';
+import 'package:unimi_app/features/home/widgets/booking_tile.dart';
 import 'package:unimi_app/features/home/widgets/home_hero.dart';
 import 'package:unimi_app/features/home/widgets/last_grade_tile.dart';
+import 'package:unimi_app/features/home/widgets/pending_results_card.dart';
+import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/features/shared/student_data_view.dart';
 import 'package:unimi_app/models/student_data.dart';
 
@@ -29,7 +32,12 @@ class HomeScreen extends StatelessWidget {
   Widget _content(BuildContext context, StudentData data) {
     final colors = context.colors;
     final career = data.career;
+    final fees = data.fees;
     final body = <Widget>[
+      if (data.status.hasPendingResults) ...[
+        PendingResultsCard(status: data.status),
+        const SizedBox(height: AppSpacing.md),
+      ],
       BentoRow(
         tiles: [
           BentoTile(
@@ -47,6 +55,16 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
+      if (data.bookings.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.xl),
+        AppTileGroup(
+          label: 'Prossimi esami',
+          children: [
+            for (final (i, booking) in data.bookings.indexed)
+              BookingTile(booking: booking, tint: tintFor(context, i)),
+          ],
+        ),
+      ],
       const SizedBox(height: AppSpacing.xl),
       const SectionHeader('Scorciatoie'),
       QuickActionCard(
@@ -63,6 +81,38 @@ class HomeScreen extends StatelessWidget {
         subtitle: 'Matricola, iscrizione e contatti',
         tint: colors.sky,
         onPress: () => Navigator.of(context).pushNamed('/personal-data'),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      QuickActionCard(
+        icon: AppIcons.fees,
+        title: 'Tasse',
+        subtitle: fees.items.isEmpty
+            ? 'Nessun pagamento'
+            : fees.toPay > 0
+            ? 'Da pagare: ${formatEuro(fees.toPay)}'
+            : 'Tutto pagato',
+        tint: colors.amber,
+        onPress: () => Navigator.of(context).pushNamed('/fees'),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      QuickActionCard(
+        icon: AppIcons.notice,
+        title: 'Avvisi',
+        subtitle: data.notices.length == 1
+            ? '1 avviso'
+            : '${data.notices.length} avvisi',
+        tint: colors.blue,
+        onPress: () => Navigator.of(context).pushNamed('/notices'),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      QuickActionCard(
+        icon: AppIcons.event,
+        title: 'Laboratori e seminari',
+        subtitle: data.events.length == 1
+            ? '1 evento in arrivo'
+            : '${data.events.length} eventi in arrivo',
+        tint: colors.emerald,
+        onPress: () => Navigator.of(context).pushNamed('/events'),
       ),
     ];
 

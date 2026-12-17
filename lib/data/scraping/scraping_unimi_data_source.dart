@@ -1,4 +1,5 @@
 import 'package:cookie_jar/cookie_jar.dart';
+import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:unimi_app/data/scraping/unimi_html_parser.dart';
 import 'package:unimi_app/data/scraping/unimi_http_client.dart';
@@ -8,8 +9,11 @@ import 'package:unimi_app/models/student_data.dart';
 /// [UnimiDataSource] that logs in through the CAS form and scrapes the
 /// unimia portal home page and "Carriera" tab.
 class ScrapingUnimiDataSource implements UnimiDataSource {
-  ScrapingUnimiDataSource({Future<CookieJar> Function()? cookieJarFactory})
-    : _cookieJarFactory = cookieJarFactory ?? _persistentCookieJar;
+  /// [dio] can be given to stub the network in tests.
+  ScrapingUnimiDataSource({
+    Future<CookieJar> Function()? cookieJarFactory,
+    this._dio,
+  }) : _cookieJarFactory = cookieJarFactory ?? _persistentCookieJar;
 
   static const casLoginUrl = 'https://cas.unimi.it/login';
   static const casLogoutUrl = 'https://cas.unimi.it/logout';
@@ -20,6 +24,7 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
       'https://unimia.unimi.it/portal/server.pt/community/unimia/207/carriera/8997';
 
   final Future<CookieJar> Function() _cookieJarFactory;
+  final Dio? _dio;
   Future<UnimiHttpClient>? _client;
 
   /// Home page fetched by the last login/restore, reused by the first
@@ -34,7 +39,7 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
   }
 
   Future<UnimiHttpClient> get _http => _client ??= _cookieJarFactory().then(
-    (jar) => UnimiHttpClient(cookieJar: jar),
+    (jar) => UnimiHttpClient(cookieJar: jar, dio: _dio),
   );
 
   static bool _isCasLogin(Uri uri) => uri.toString().startsWith(casLoginUrl);
@@ -83,11 +88,36 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
     final cachedHome = _cachedHomeHtml;
     _cachedHomeHtml = null;
 
-    final (home, career) = await (
-      cachedHome != null ? Future.value(cachedHome) : _getPage(homeUrl),
+    // Pages are downloaded in parallel. Future.wait rethrows the first
+    // error as is (record `.wait` would wrap it), so a
+    // SessionExpiredException reaches the caller unchanged.
+    final home = cachedHome != null
+        ? Future.value(cachedHome)
+        : _getPage(homeUrl);
+    final [homeHtml, careerHtml, bookingsHtml] = await Future.wait<String?>([
+      home,
       _getPage(careerUrl),
-    ).wait;
-    return UnimiHtmlParser.parseStudentData(home, careerHtml: career);
+      home.then(_getBookings),
+    ]);
+    return UnimiHtmlParser.parseStudentData(
+      homeHtml!,
+      careerHtml: careerHtml,
+      bookingsHtml: bookingsHtml,
+    );
+  }
+
+  /// The detailed exam registrations (dates, places), linked from [homeHtml].
+  /// Null if unavailable: the home page still lists the exam names.
+  Future<String?> _getBookings(String homeHtml) async {
+    final url = UnimiHtmlParser.bookingsUrl(homeHtml);
+    if (url == null) return null;
+    try {
+      return await _getPage(url);
+    } on SessionExpiredException {
+      rethrow;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<String> _getPage(String url) async {

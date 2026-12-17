@@ -32,6 +32,13 @@ abstract final class AppIcons {
   static const IconData lock = RemixIcons.lock_2_line;
   static const IconData sparkle = RemixIcons.sparkling_2_fill;
   static const IconData flag = RemixIcons.flag_line;
+  static const IconData fees = RemixIcons.wallet_3_line;
+  static const IconData notice = RemixIcons.megaphone_line;
+  static const IconData event = RemixIcons.flask_line;
+  static const IconData booking = RemixIcons.calendar_event_line;
+  static const IconData time = RemixIcons.time_line;
+  static const IconData badge = RemixIcons.bank_card_line;
+  static const IconData alert = RemixIcons.alarm_warning_line;
 
   // Actions and states
   static const IconData logout = RemixIcons.logout_box_r_line;

@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:unimi_app/features/curriculum/curriculum_screen.dart';
+import 'package:unimi_app/features/events/events_screen.dart';
+import 'package:unimi_app/features/fees/fees_screen.dart';
+import 'package:unimi_app/features/notices/notices_screen.dart';
 import 'package:unimi_app/features/profile/personal_data_screen.dart';
 import 'package:unimi_app/features/shell/main_shell.dart';
 import 'package:unimi_app/features/splash/splash_screen.dart';
@@ -11,4 +14,7 @@ final Map<String, WidgetBuilder> routes = {
   '/personal-data': (context) => const PersonalDataScreen(),
   '/curriculum': (context) => const CurriculumScreen(),
   '/transcript': (context) => const TranscriptScreen(),
+  '/fees': (context) => const FeesScreen(),
+  '/notices': (context) => const NoticesScreen(),
+  '/events': (context) => const EventsScreen(),
 };
