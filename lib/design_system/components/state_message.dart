@@ -37,7 +37,7 @@ class StateMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppIcon.tinted(icon, tint: tint ?? context.colors.orange, size: 32, boxSize: 72),
+            AppIcon.tinted(icon, tint: tint ?? context.colors.blue, size: 32, boxSize: 72),
             const SizedBox(height: AppSpacing.lg),
             AppText.title(title, textAlign: TextAlign.center),
             if (message != null) ...[

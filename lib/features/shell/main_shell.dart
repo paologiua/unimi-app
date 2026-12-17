@@ -35,8 +35,9 @@ class _MainShellState extends ConsumerState<MainShell> {
 
     if (auth.valueOrNull == AuthStatus.loggedIn) {
       return AppScaffold(
+        // Home draws its own blue hero under the status bar.
         header: switch (_index) {
-          0 => const AppHeader(titleWidget: AppLogo(height: 24)),
+          0 => null,
           1 => const AppHeader(title: 'Carriera'),
           _ => const AppHeader(title: 'Profilo'),
         },

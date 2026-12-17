@@ -2,21 +2,21 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/app_theme.dart';
 
-/// The unimia wordmark. In dark mode it is drawn in the foreground colour,
-/// because the original grey and navy disappear on a dark background.
+/// The unimia wordmark. Drawn white on blue hero surfaces ([onDark]) and in
+/// the foreground colour in dark mode, where the original grey and navy
+/// would disappear.
 class AppLogo extends StatelessWidget {
-  const AppLogo({super.key, this.height = 28});
+  const AppLogo({super.key, this.height = 28, this.onDark = false});
 
   final double height;
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final image = Image.asset('assets/images/logo.png', height: height, semanticLabel: 'unimia');
-    if (!colors.isDark) return image;
-    return ColorFiltered(
-      colorFilter: ColorFilter.mode(colors.foreground, BlendMode.srcIn),
-      child: image,
-    );
+    final tint = onDark ? colors.onHero : (colors.isDark ? colors.foreground : null);
+    if (tint == null) return image;
+    return ColorFiltered(colorFilter: ColorFilter.mode(tint, BlendMode.srcIn), child: image);
   }
 }

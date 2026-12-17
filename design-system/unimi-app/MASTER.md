@@ -1,7 +1,8 @@
-# Unimi App — Design System Master
+# Unimi App — Design System Master (v2, brand blue)
 
-> Generated with the `ui-ux-pro-max` skill (`--design-system`, "university student companion app playful
-> professional", motion 4, density 5) and adapted by hand to a Flutter mobile app.
+> Generated with the `ui-ux-pro-max` skill (`--design-system "university student app navy brand modern
+> professional friendly"`, variance 6, motion 5, density 5) and adapted to a Flutter mobile app.
+> The first, orange "clay" direction is kept in git history (branch `ui-redesign`).
 >
 > **Page overrides:** before building a page, check `design-system/unimi-app/pages/<page>.md`; if it exists,
 > its rules override this file.
@@ -10,87 +11,84 @@
 
 ## Personality
 
-Playful but professional enough: an app for university students, not for kids. Warm orange, trust blue, soft
-"clay" surfaces, rounded type for titles. Personality comes from colour, shape and motion; the copy stays clear
-and friendly (Italian, informal "tu").
+Playful but professional: unimia navy as the brand, "trust blue + orange CTA" from the skill, a bento layout
+with one blue hero surface per page, frosted glass only on that hero. Personality comes from the hero
+gradient, geometric decoration, the progress ring and a touch of orange for grades; the rest stays calm.
 
 ## Colour tokens (`AppColors`)
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| background | `#FFF7ED` | `#1A1410` | Page |
-| card | `#FFFFFF` | `#261D17` | Surfaces on the page |
-| foreground | `#1C1917` | `#FAF5EF` | Body text |
-| heading | `#9A3412` | `#FFEDD5` | Display titles, emphasis only |
-| primary / onPrimary | `#F97316` / `#0F172A` | `#FB923C` / `#1A1410` | Main actions (never white text on orange) |
-| primaryText | `#C2410C` | `#FB923C` | Orange as text or small icon (≥ 4.5:1 on background) |
-| primarySoft / onPrimarySoft | `#FFEDD5` / `#9A3412` | `#3D2A1C` / `#FED7AA` | Secondary buttons |
-| accent / onAccent | `#2563EB` / `#FFFFFF` | `#60A5FA` / `#0F172A` | Links, progress, secondary CTA |
-| muted / mutedForeground | `#F5EFE8` / `#57534E` | `#2E241D` / `#CFC6BD` | Quiet surfaces, secondary text |
-| border | `#FED7AA` | `#4A3426` | Hairlines |
-| destructive | `#DC2626` | `#F87171` | Logout, errors |
-| tints orange/blue/green/purple | pastel bg + dark fg | deep bg + light fg | Stat cards, badges, icon tiles |
+| background | `#F4F7FB` | `#0B1220` | Page |
+| card | `#FFFFFF` | `#131C2E` | Surfaces, login panel |
+| foreground / heading | `#0F1B2D` | `#EAF0FA` | Text, titles |
+| mutedForeground | `#52607A` | `#9AA8C2` | Secondary text |
+| border | `#E3E9F2` | `#22304A` | Hairlines on cards |
+| primary / onPrimary | `#0B3D7A` / `#FFFFFF` | `#7DA8F5` / `#0B1220` | unimia navy: buttons, selection |
+| primarySoft / onPrimarySoft | `#E6EEFA` / `#0B3D7A` | `#1B2A47` / `#93C5FD` | Secondary buttons |
+| accent | `#2563EB` | `#60A5FA` | Links, progress |
+| highlight / onHighlight | `#EA580C` / `#0F1B2D` | `#FB923C` / `#0B1220` | Grades, milestones — sparingly |
+| heroStart → heroEnd | `#0B3D7A` → `#1D4ED8` | `#12305F` → `#1E3A8A` | Hero gradient |
+| onHero / onHeroMuted | `#FFFFFF` / `#C7D7F2` | same | Text on the hero |
+| tints | blue, sky, amber, emerald, violet | deep variants | Stat tiles, icon tiles, badges |
 
-Rules: no raw hex in widgets (`context.colors`); text ≥ 4.5:1, icons ≥ 3:1 in both modes.
+All pairs verified: text ≥ 4.5:1, icons ≥ 3:1 (lowest: dark text on orange 4.86:1).
 
 ## Typography (`AppTypography`)
 
-Fredoka (500–700) for display and titles, Nunito (400–800) for everything you read. Fonts are bundled in
-`assets/fonts/` (OFL), not fetched at runtime.
+Outfit (500–700) for display, titles and numbers; Work Sans (400–700) for everything you read. Bundled in
+`assets/fonts/` (OFL).
 
 | Style | Font | Size / line height |
 |---|---|---|
-| displayLarge | Fredoka 600 | 32 / 1.15 |
-| headline | Fredoka 600 | 24 / 1.2 |
-| title | Fredoka 600 | 20 / 1.25 |
-| metric | Fredoka 700 | 30 / 1.05 |
-| subtitle | Nunito 700 | 17 / 1.35 |
-| body / bodyStrong | Nunito 400 / 700 | 16 / 1.5 |
-| bodySmall | Nunito 400 | 14 / 1.45 |
-| label / caption | Nunito 700 / 600 | 13 / 1.3 |
+| displayLarge | Outfit 700, −0.5 | 32 / 1.15 |
+| headline | Outfit 600, −0.3 | 24 / 1.2 |
+| title | Outfit 600 | 20 / 1.25 |
+| metric | Outfit 600, −0.5 | 30 / 1.05 |
+| subtitle | Work Sans 600 | 17 / 1.35 |
+| body / bodyStrong | Work Sans 400 / 600 | 16 / 1.5 |
+| bodySmall | Work Sans 400 | 14 / 1.45 |
+| label / caption | Work Sans 600 (+0.2) / 500 | 13 |
 
-## Shape, space, depth
+## Surfaces
 
-- Spacing 4-based: 4 · 8 · 12 · 16 · 24 · 32 · 48; page padding 20; touch targets ≥ 44.
-- Radii: 10 · 14 · 20 · 24 · pill. Cards use 20.
-- "Clay" shadow: wide warm glow (y 8, blur 24, spread −6, 10% of `#9A3412`) + contact shadow (y 2, blur 4, 6%).
-  In dark mode both are black and stronger. No thick 3–4px borders: a 1px border at 60% only on white cards.
+- **Card**: white, 1px `border`, cool soft elevation (y 6, blur 20, 6%), radius 20.
+- **Tinted tile**: pastel fill, no border, no shadow.
+- **Hero** (`AppCard.hero`, login header, Home band, splash): gradient + `GeometricBackdrop` (translucent rings,
+  dot grid — turn the dots off when content sits top-right). One per page.
+- **Glass** (`AppGlass`): blur 15, white 14%, white 20% border; only on the hero, with white text.
+- **Bento** (`BentoRow`): tiles of flex 1–3 with equal height, 12px gaps.
 
 ## Motion (`AppMotion`)
 
-- Press: scale 0.97 in 150ms, release with a light overshoot; haptic selection click.
-- Entrances: fade + 6% lift in 320ms `easeOutCubic`, stagger 60ms between sections (max 8).
-- Exits faster than entrances. Overshoot never on dense data.
-- `MediaQuery.disableAnimations` → no scale and no entrance; skeletons stop pulsing.
+Press: scale 0.98 in 150ms, release with a light `easeOutBack`. Entrances: fade + small lift, 320ms
+`easeOutCubic`, 60ms stagger. Progress ring fills in 900ms. Reduced motion: no scale, no entrance, ring and
+skeletons static.
 
-## Icons
+## Screens
 
-Remix Icons only (`remixicon` package), through `AppIcons`: `_line` by default, `_fill` for the selected tab.
-forui's own icons are mapped to Remix too (`AppIcons.forui`). Decorative icons are excluded from semantics;
-icon-only buttons need a label.
+- **Login**: blue hero (~42% of the height, shrinks to the logo with the keyboard open) with white logo and
+  greeting; a card-coloured panel with 28px top corners overlaps it by 24px and holds title, labelled fields,
+  full-width primary button and a privacy hint. White status bar icons.
+- **Home**: blue band under the status bar with greeting and two glass tiles (average, CFU ring); below, a bento
+  row (exams, last grade with orange badge) and shortcuts.
+- **Career**: hero card with the big CFU ring, then a 2×2 bento of tinted stats and the study plan shortcut.
+- **Profile**: digital student card (hero) with avatar, degree and glass fields for student number, year and
+  academic year; then grouped tiles and logout.
 
-## Architecture
+## Icons, architecture, anti-patterns
 
-- `design_system/primitives/` — thin wrappers over forui (button, tile, header, nav bar, text field, dialog,
-  progress…) plus the few surfaces forui doesn't have (clay card, skeleton, pressable).
-- `design_system/components/` — compositions reused across flows (stat card, quick action, states,
-  info group, async view, logo, appear).
-- `features/<flow>/` — screens, with `widgets/` for widgets used only by that flow.
-- Features import only `design_system/design_system.dart`, never forui directly.
-
-## Anti-patterns
-
-- Emoji as icons; mixed icon sets.
-- White text on orange; orange `primary` as small text on cream (use `primaryText`).
-- Placeholder-only labels; errors shown only in a dialog when they belong to a field.
-- Instant state changes; animations that ignore reduced motion.
-- Invented data in the UI: show real data or an empty state.
+- Remix Icons only via `AppIcons` (`_line` default, `_fill` for the selected tab), forui icons mapped too.
+- `design_system/primitives` wrap forui; `components` are cross-flow compositions; `features/<flow>/widgets`
+  hold flow-only widgets. Features never import forui or Material directly.
+- Avoid: more than one hero per page, glass on light surfaces, orange as a second primary, emoji as icons,
+  invented data, placeholder-only labels, motion that ignores reduced motion.
 
 ## Pre-delivery checklist
 
 - [ ] Light and dark: text 4.5:1, icons 3:1
-- [ ] Touch targets ≥ 44, 8px+ between them
-- [ ] Safe areas respected (headers and nav bar handle them)
+- [ ] Touch targets ≥ 44
+- [ ] Safe areas and status bar icon colour right on blue and light screens
 - [ ] Loading = skeleton, error = retry, empty = friendly message
 - [ ] Reduced motion respected
 - [ ] Text scale 1.3 without overflow

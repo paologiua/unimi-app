@@ -1,35 +1,63 @@
 import 'package:flutter/widgets.dart';
 import 'package:unimi_app/design_system/design_system.dart';
 
-/// Top of the login page: logo, a friendly title and what to expect.
+/// Blue header of the login page: decoration, white logo and greeting.
+///
+/// [compact] hides the greeting, used while the keyboard is open.
 class LoginHero extends StatelessWidget {
-  const LoginHero({super.key});
+  const LoginHero({super.key, required this.compact});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const AppLogo(height: 30),
-        const SizedBox(height: AppSpacing.xxl),
-        Row(
-          children: [
-            AppIcon.tinted(AppIcons.sparkle, tint: colors.orange, size: 20, boxSize: 40),
-            const SizedBox(width: AppSpacing.sm),
-            AppIcon.tinted(AppIcons.career, tint: colors.blue, size: 20, boxSize: 40),
-            const SizedBox(width: AppSpacing.sm),
-            AppIcon.tinted(AppIcons.trophy, tint: colors.green, size: 20, boxSize: 40),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        const AppText.display('Bentornato!'),
-        const SizedBox(height: AppSpacing.sm),
-        const AppText(
-          'Accedi con le credenziali di Ateneo per vedere carriera, esami e piano di studi.',
-          tone: AppTextTone.muted,
-        ),
-      ],
+    final height = MediaQuery.sizeOf(context).height;
+    return AnimatedContainer(
+      duration: AppMotion.fast,
+      curve: AppMotion.enter,
+      constraints: BoxConstraints(minHeight: compact ? 0 : (height * 0.42).clamp(300, 420)),
+      decoration: BoxDecoration(gradient: colors.heroGradient),
+      child: Stack(
+        alignment: Alignment.bottomLeft,
+        children: [
+          const Positioned.fill(child: GeometricBackdrop()),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              // Extra bottom padding: the form panel overlaps the hero.
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page, AppSpacing.xl, AppSpacing.page, AppSpacing.xxl + AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AppLogo(height: 26, onDark: true),
+                  AnimatedSize(
+                    duration: AppMotion.fast,
+                    curve: AppMotion.enter,
+                    alignment: Alignment.topLeft,
+                    child: compact
+                        ? const SizedBox(width: double.infinity)
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: AppSpacing.xxl),
+                              AppText.display('Ciao!', color: colors.onHero),
+                              const SizedBox(height: AppSpacing.sm),
+                              AppText(
+                                'Accedi con le credenziali di Ateneo per vedere carriera, esami e piano di studi.',
+                                color: colors.onHeroMuted,
+                              ),
+                            ],
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -17,7 +17,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Accedi'), findsOneWidget);
-    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('Email di Ateneo'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
   });
 
@@ -37,8 +37,8 @@ void main() {
     await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ciao, Mario!'), findsOneWidget);
-    expect(find.text('28,50'), findsOneWidget);
+    expect(find.text('Ciao, Mario'), findsOneWidget);
+    expect(find.text('28,50'), findsWidgets);
     expect(find.text('Algoritmi Avanzati'), findsOneWidget);
   });
 
@@ -48,7 +48,7 @@ void main() {
 
     await tester.tap(find.text('Carriera').last);
     await tester.pumpAndSettle();
-    expect(find.text('42 di 45 CFU'), findsOneWidget);
+    expect(find.text('42 / 45'), findsOneWidget);
 
     await tester.tap(find.text('Profilo').last);
     await tester.pumpAndSettle();
@@ -68,7 +68,7 @@ void main() {
     await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ciao, Mario!'), findsOneWidget);
+    expect(find.text('Ciao, Mario'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

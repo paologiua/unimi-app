@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:unimi_app/controllers/student_controller.dart';
 import 'package:unimi_app/design_system/design_system.dart';
@@ -29,8 +29,7 @@ class StudentRefresh extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => RefreshIndicator.adaptive(
-        color: context.colors.primary,
+  Widget build(BuildContext context, WidgetRef ref) => AppRefresh(
         onRefresh: () async {
           try {
             await ref.read(studentControllerProvider.notifier).refresh();

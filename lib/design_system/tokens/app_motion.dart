@@ -10,8 +10,8 @@ abstract final class AppMotion {
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;
 
-  /// Light overshoot for playful entrances (not for dense data).
-  static const Curve playful = Cubic(0.34, 1.4, 0.64, 1);
+  /// Light overshoot, only for releasing a pressed surface.
+  static const Curve playful = Curves.easeOutBack;
 
   /// Whether the user asked the system to reduce motion.
   static bool reduced(BuildContext context) =>

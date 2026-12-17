@@ -54,7 +54,6 @@ class AppIcon extends StatelessWidget {
 /// Picks one of the four tints from a seed, so lists get varied colours that
 /// stay stable across rebuilds.
 AppTint tintFor(BuildContext context, int seed) {
-  final c = context.colors;
-  final tints = [c.orange, c.blue, c.green, c.purple];
+  final tints = context.colors.tints;
   return tints[seed.abs() % tints.length];
 }

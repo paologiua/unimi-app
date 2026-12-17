@@ -1,12 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:unimi_app/design_system/design_system.dart';
-import 'package:unimi_app/features/career/widgets/average_card.dart';
-import 'package:unimi_app/features/career/widgets/credits_progress_card.dart';
+import 'package:unimi_app/features/career/widgets/credits_hero.dart';
 import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/features/shared/student_data_view.dart';
 import 'package:unimi_app/models/student_data.dart';
 
-/// Overview of the student's career: average, credits and study plan.
+/// Overview of the student's career: credits, average and study plan.
 class CareerScreen extends StatelessWidget {
   const CareerScreen({super.key});
 
@@ -20,37 +19,48 @@ class CareerScreen extends StatelessWidget {
     final colors = context.colors;
     final career = data.career;
     final sections = <Widget>[
-      AverageCard(career: career),
-      CreditsProgressCard(earned: career.totalCfu, planned: plannedCfu(data.curriculum)),
-      IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: StatCard(
-                value: '${career.recordedExamsNumber}',
-                label: 'Esami registrati',
-                icon: AppIcons.exam,
-                tint: colors.green,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: StatCard(
-                value: '${data.curriculum.length}',
-                label: 'Insegnamenti nel piano',
-                icon: AppIcons.curriculum,
-                tint: colors.purple,
-              ),
-            ),
-          ],
+      CreditsHero(earned: career.totalCfu, planned: plannedCfu(data.curriculum)),
+      BentoRow(tiles: [
+        BentoTile(
+          child: StatCard(
+            value: formatAverage(career.votesAverage),
+            label: 'Media',
+            icon: AppIcons.average,
+            tint: colors.blue,
+          ),
         ),
-      ),
+        BentoTile(
+          child: StatCard(
+            value: '${career.recordedExamsNumber}',
+            label: 'Esami registrati',
+            icon: AppIcons.exam,
+            tint: colors.emerald,
+          ),
+        ),
+      ]),
+      BentoRow(tiles: [
+        BentoTile(
+          child: StatCard(
+            value: '${data.curriculum.length}',
+            label: 'Insegnamenti nel piano',
+            icon: AppIcons.curriculum,
+            tint: colors.violet,
+          ),
+        ),
+        BentoTile(
+          child: StatCard(
+            value: career.lastRecordedExam.vote.isEmpty ? '—' : career.lastRecordedExam.vote,
+            label: 'Ultimo voto',
+            icon: AppIcons.trophy,
+            tint: colors.amber,
+          ),
+        ),
+      ]),
       QuickActionCard(
         icon: AppIcons.curriculum,
         title: 'Piano di studi',
         subtitle: 'Tutti gli insegnamenti e i CFU',
-        tint: colors.purple,
+        tint: colors.violet,
         onPress: () => Navigator.of(context).pushNamed('/curriculum'),
       ),
     ];
@@ -61,7 +71,7 @@ class CareerScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(
             AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.xxl),
         itemCount: sections.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.lg),
+        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (_, i) => Appear(index: i, child: sections[i]),
       ),
     );
@@ -76,10 +86,8 @@ class _CareerSkeleton extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, 0),
         children: const [
-          AppSkeleton(height: 140, radius: AppRadii.lg),
-          SizedBox(height: AppSpacing.lg),
-          AppSkeleton(height: 120, radius: AppRadii.lg),
-          SizedBox(height: AppSpacing.lg),
+          AppSkeleton(height: 164, radius: AppRadii.lg),
+          SizedBox(height: AppSpacing.md),
           Row(children: [
             Expanded(child: AppSkeleton(height: 120, radius: AppRadii.lg)),
             SizedBox(width: AppSpacing.md),

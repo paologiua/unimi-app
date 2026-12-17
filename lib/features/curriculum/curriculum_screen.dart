@@ -40,16 +40,16 @@ class CurriculumScreen extends StatelessWidget {
       children: [
         Appear(
           child: AppCard(
-            tint: colors.purple,
+            tint: colors.violet,
             child: Row(
               children: [
-                AppIcon(AppIcons.curriculum, color: colors.purple.foreground),
+                AppIcon(AppIcons.curriculum, color: colors.violet.foreground),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: AppText(
                     '${courses.length} insegnamenti · ${formatCfu(plannedCfu(courses))} CFU',
                     variant: AppTextVariant.bodyStrong,
-                    color: colors.purple.foreground,
+                    color: colors.violet.foreground,
                   ),
                 ),
               ],

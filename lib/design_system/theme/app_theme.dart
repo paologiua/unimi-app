@@ -57,7 +57,7 @@ abstract final class AppTheme {
         lg: AppRadii.lgAll,
         xl: AppRadii.xlAll,
       ),
-      shadow: AppShadows.clay(c),
+      shadow: AppShadows.elevated(c),
       // Headers line up with the content of the page.
       pagePadding: const .delta(left: AppSpacing.page, right: AppSpacing.page),
     );

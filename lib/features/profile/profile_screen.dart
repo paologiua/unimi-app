@@ -28,7 +28,7 @@ class ProfileScreen extends ConsumerWidget {
             onPress: () => Navigator.of(context).pushNamed('/personal-data'),
           ),
           AppTile(
-            leading: AppIcon.tinted(AppIcons.curriculum, tint: colors.purple, size: 18, boxSize: 34),
+            leading: AppIcon.tinted(AppIcons.curriculum, tint: colors.violet, size: 18, boxSize: 34),
             title: 'Piano di studi',
             onPress: () => Navigator.of(context).pushNamed('/curriculum'),
           ),

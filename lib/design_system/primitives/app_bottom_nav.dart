@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
-import '../theme/app_theme.dart';
 
 /// One destination of [AppBottomNav].
 class AppNavItem {
@@ -24,23 +23,16 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<int> onChange;
 
   @override
-  Widget build(BuildContext context) {
-    // forui colours the selected item with the primary colour, too light
-    // for small text on the cream background: use the text-safe orange.
-    final selected = context.colors.primaryText;
-    return FBottomNavigationBar(
-      index: index,
-      onChange: onChange,
-      safeAreaBottom: true,
-      children: [
-        for (final (i, item) in items.indexed)
-          FBottomNavigationBarItem(
-            icon: i == index ? Icon(item.activeIcon, color: selected) : Icon(item.icon),
-            label: i == index
-                ? Text(item.label, style: TextStyle(color: selected))
-                : Text(item.label),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => FBottomNavigationBar(
+        index: index,
+        onChange: onChange,
+        safeAreaBottom: true,
+        children: [
+          for (final (i, item) in items.indexed)
+            FBottomNavigationBarItem(
+              icon: Icon(i == index ? item.activeIcon : item.icon),
+              label: Text(item.label),
+            ),
+        ],
+      );
 }

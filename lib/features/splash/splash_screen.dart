@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:unimi_app/controllers/auth_controller.dart';
@@ -25,20 +26,30 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: context.colors.background,
-      child: const Center(
-        child: Appear(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppLogo(height: 36),
-              SizedBox(height: AppSpacing.xxxl),
-              AppSpinner(),
-            ],
+    final colors = context.colors;
+    final splash = DecoratedBox(
+      decoration: BoxDecoration(gradient: colors.heroGradient),
+      child: const Stack(
+        children: [
+          Positioned.fill(child: GeometricBackdrop()),
+          Center(
+            child: Appear(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppLogo(height: 36, onDark: true),
+                  SizedBox(height: AppSpacing.xxxl),
+                  AppSpinner.onDark(),
+                ],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: const Color(0x00000000)),
+      child: splash,
     );
   }
 }

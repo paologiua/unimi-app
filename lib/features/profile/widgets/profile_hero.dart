@@ -3,7 +3,8 @@ import 'package:unimi_app/design_system/design_system.dart';
 import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/models/profile_data.dart';
 
-/// Avatar, name, student number and degree course.
+/// The profile as a digital student card: logo, avatar, name, student
+/// number and degree course on the blue hero gradient.
 class ProfileHero extends StatelessWidget {
   const ProfileHero({super.key, required this.profile});
 
@@ -12,34 +13,138 @@ class ProfileHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+    final degree = [
+      profile.degreeType,
+      profile.degree,
+    ].where((s) => s.isNotEmpty).join(' · ');
+
+    return AppCard.hero(
+      semanticLabel: 'Tessera studente',
+      dots: false,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppAvatar(name: profile.name, tint: colors.orange, size: 80),
-          const SizedBox(height: AppSpacing.md),
-          AppText.title(titleCase(profile.name), textAlign: TextAlign.center),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+          Row(
             children: [
-              if (profile.serialNumber.isNotEmpty)
-                AppBadge(label: 'Matricola ${profile.serialNumber}', tint: colors.blue),
-              if (profile.year > 0) AppBadge(label: '${profile.year}° anno', tint: colors.green),
+              const AppLogo(height: 18, onDark: true),
+              const Spacer(),
+              AppText(
+                'TESSERA STUDENTE',
+                variant: AppTextVariant.label,
+                color: colors.onHeroMuted,
+              ),
             ],
           ),
-          if (profile.degree.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.xl),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: const BoxDecoration(
+                  color: Color(0x40FFFFFF),
+                  shape: BoxShape.circle,
+                ),
+                child: AppAvatar(
+                  name: profile.name,
+                  tint: colors.blue,
+                  size: 64,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText.title(
+                      titleCase(profile.name),
+                      color: colors.onHero,
+                      maxLines: 2,
+                    ),
+                    if (degree.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      AppText(
+                        degree,
+                        variant: AppTextVariant.bodySmall,
+                        color: colors.onHeroMuted,
+                        maxLines: 2,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (profile.serialNumber.isNotEmpty)
+                  Expanded(
+                    child: _Field(
+                      label: 'Matricola',
+                      value: profile.serialNumber,
+                    ),
+                  ),
+                if (profile.serialNumber.isNotEmpty && profile.year > 0)
+                  const SizedBox(width: AppSpacing.md),
+                if (profile.year > 0)
+                  Expanded(
+                    child: _Field(label: 'Anno', value: '${profile.year}°'),
+                  ),
+                if (profile.lastEnrolmentYear.isNotEmpty) ...[
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: _Field(
+                      label: 'A.A.',
+                      value: profile.lastEnrolmentYear,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Field extends StatelessWidget {
+  const _Field({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return AppGlass(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             AppText(
-              [profile.degreeType, profile.degree].where((s) => s.isNotEmpty).join(' · '),
-              variant: AppTextVariant.bodySmall,
-              tone: AppTextTone.muted,
-              textAlign: TextAlign.center,
+              label,
+              variant: AppTextVariant.caption,
+              color: colors.onHeroMuted,
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: AppText(
+                value,
+                variant: AppTextVariant.subtitle,
+                color: colors.onHero,
+                maxLines: 1,
+              ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }

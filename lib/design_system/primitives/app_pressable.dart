@@ -12,7 +12,7 @@ class AppPressable extends StatefulWidget {
     required this.child,
     required this.onPress,
     this.semanticLabel,
-    this.scale = 0.97,
+    this.scale = 0.98,
   });
 
   final Widget child;
