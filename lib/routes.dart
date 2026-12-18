@@ -14,13 +14,17 @@ import 'package:unimi_app/features/library/library_room_screen.dart';
 import 'package:unimi_app/features/notices/notice_detail_screen.dart';
 import 'package:unimi_app/features/notices/notices_screen.dart';
 import 'package:unimi_app/features/profile/personal_data_screen.dart';
+import 'package:unimi_app/features/profile/profile_screen.dart';
 import 'package:unimi_app/features/shell/main_shell.dart';
 import 'package:unimi_app/features/splash/splash_screen.dart';
+import 'package:unimi_app/features/timetable/lesson_screen.dart';
+import 'package:unimi_app/features/timetable/timetable_courses_screen.dart';
 import 'package:unimi_app/features/transcript/transcript_screen.dart';
 
 final Map<String, WidgetBuilder> routes = {
   '/splash': (context) => const SplashScreen(),
   '/main': (context) => const MainShell(),
+  '/profile': (context) => const ProfileScreen(),
   '/personal-data': (context) => const PersonalDataScreen(),
   '/curriculum': (context) => const CurriculumScreen(),
   '/transcript': (context) => const TranscriptScreen(),
@@ -37,4 +41,6 @@ final Map<String, WidgetBuilder> routes = {
   '/library-reservations': (context) => const LibraryReservationsScreen(),
   '/library-reservation': (context) => const LibraryReservationScreen(),
   '/library-reservation-pdf': (context) => const LibraryPdfScreen(),
+  '/lesson': (context) => const LessonScreen(),
+  '/timetable-courses': (context) => const TimetableCoursesScreen(),
 };

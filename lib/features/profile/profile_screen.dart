@@ -6,13 +6,17 @@ import 'package:unimi_app/features/profile/widgets/profile_hero.dart';
 import 'package:unimi_app/features/shared/student_data_view.dart';
 import 'package:unimi_app/models/student_data.dart';
 
+/// The student's profile and the logout, opened from the avatar on Home.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => StudentDataView(
-    loading: (_) => const _ProfileSkeleton(),
-    builder: (context, data) => _content(context, ref, data),
+  Widget build(BuildContext context, WidgetRef ref) => AppScaffold(
+    header: const AppDetailHeader(title: 'Profilo'),
+    body: StudentDataView(
+      loading: (_) => const _ProfileSkeleton(),
+      builder: (context, data) => _content(context, ref, data),
+    ),
   );
 
   Widget _content(BuildContext context, WidgetRef ref, StudentData data) {
@@ -50,7 +54,11 @@ class ProfileScreen extends ConsumerWidget {
             leading: AppIcon(AppIcons.logout, color: colors.destructive),
             title: 'Esci',
             destructive: true,
-            onPress: () => ref.read(authControllerProvider.notifier).logout(),
+            onPress: () {
+              // Back to the shell, which shows the login once logged out.
+              Navigator.of(context).popUntil((route) => route.isFirst);
+              ref.read(authControllerProvider.notifier).logout();
+            },
           ),
         ],
       ),

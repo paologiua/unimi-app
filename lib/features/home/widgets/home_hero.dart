@@ -3,8 +3,9 @@ import 'package:unimi_app/design_system/design_system.dart';
 import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/models/student_data.dart';
 
-/// Blue band at the top of Home: logo, greeting and two glass tiles with
-/// the average and the CFU progress. Runs under the status bar.
+/// Blue band at the top of Home: logo, the avatar that opens the profile,
+/// greeting and two glass tiles with the average and the CFU progress. Runs
+/// under the status bar.
 class HomeHero extends StatelessWidget {
   const HomeHero({super.key, required this.data, this.onOpenCareer});
 
@@ -47,8 +48,29 @@ class HomeHero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const AppLogo(height: 22, onDark: true),
-                    const SizedBox(height: AppSpacing.xl),
+                    Row(
+                      children: [
+                        const AppLogo(height: 22, onDark: true),
+                        const Spacer(),
+                        AppPressable(
+                          semanticLabel: 'Profilo',
+                          onPress: () =>
+                              Navigator.of(context).pushNamed('/profile'),
+                          child: Padding(
+                            // 44 points to tap, around a 38-point avatar.
+                            padding: const EdgeInsets.all(3),
+                            child: ExcludeSemantics(
+                              child: AppAvatar(
+                                name: profile.name,
+                                tint: colors.sky,
+                                size: 38,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
                     AppText.headline(
                       name.isEmpty ? 'Ciao!' : 'Ciao, $name',
                       color: colors.onHero,

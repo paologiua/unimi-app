@@ -8,6 +8,15 @@ class FakeLinkOpener implements LinkOpener {
   bool succeeds;
   final opened = <String>[];
 
+  /// Queries passed to [openMap].
+  final maps = <String>[];
+
+  @override
+  Future<bool> openMap(String query) async {
+    maps.add(query);
+    return succeeds;
+  }
+
   @override
   Future<bool> open(String url) async {
     opened.add(url);

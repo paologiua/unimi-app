@@ -5,6 +5,7 @@ import 'package:unimi_app/features/home/widgets/booking_tile.dart';
 import 'package:unimi_app/features/home/widgets/home_hero.dart';
 import 'package:unimi_app/features/home/widgets/last_grade_tile.dart';
 import 'package:unimi_app/features/home/widgets/pending_results_card.dart';
+import 'package:unimi_app/features/home/widgets/today_lessons_card.dart';
 import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/features/shared/student_data_view.dart';
 import 'package:unimi_app/models/student_data.dart';
@@ -12,10 +13,13 @@ import 'package:unimi_app/models/student_data.dart';
 /// Home: a blue hero band with the key numbers, then a bento of tiles and
 /// shortcuts.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.onOpenCareer});
+  const HomeScreen({super.key, this.onOpenCareer, this.onOpenTimetable});
 
   /// Switches to the Career tab.
   final VoidCallback? onOpenCareer;
+
+  /// Switches to the Lezioni tab.
+  final VoidCallback? onOpenTimetable;
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -38,6 +42,8 @@ class HomeScreen extends StatelessWidget {
         PendingResultsCard(status: data.status),
         const SizedBox(height: AppSpacing.md),
       ],
+      TodayLessonsCard(onOpen: onOpenTimetable),
+      const SizedBox(height: AppSpacing.xl),
       BentoRow(
         tiles: [
           BentoTile(

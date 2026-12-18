@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:unimi_app/data/library/library_api.dart';
 import 'package:unimi_app/data/scraping/unimi_html_parser.dart';
+import 'package:unimi_app/data/timetable/timetable_api.dart';
 import 'package:unimi_app/data/scraping/unimi_http_client.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/confirmed_registration.dart';
@@ -13,6 +14,7 @@ import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/library.dart';
 import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/student_data.dart';
+import 'package:unimi_app/models/timetable.dart';
 
 /// [UnimiDataSource] that logs in through the CAS form and scrapes the
 /// unimia portal home page and "Carriera" tab.
@@ -60,6 +62,9 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
 
   /// The library booking portal, logged in with the same CAS cookies.
   late final _library = LibraryApi(() => _http, qrStore: _libraryQrStore);
+
+  /// The public timetable portal: no login, its own connection.
+  late final _timetable = TimetableApi();
 
   static Future<Directory?> _persistentQrStore() async {
     final dir = await getApplicationSupportDirectory();
@@ -397,6 +402,14 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
 
   @override
   Future<LibraryCatalog> fetchLibraryCatalog() => _library.fetchCatalog();
+
+  @override
+  Future<List<TimetableCourse>> fetchTimetableCourses() =>
+      _timetable.fetchCourses();
+
+  @override
+  Future<List<Lesson>> fetchLessons(List<String> courseIds) =>
+      _timetable.fetchLessons(courseIds);
 
   @override
   Future<List<DateTime>> fetchLibraryDays(

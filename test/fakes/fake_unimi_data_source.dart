@@ -14,6 +14,7 @@ import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/profile_data.dart';
 import 'package:unimi_app/models/student_data.dart';
 import 'package:unimi_app/models/student_status.dart';
+import 'package:unimi_app/models/timetable.dart';
 import 'package:unimi_app/models/transcript.dart';
 import 'package:unimi_app/models/uni_event.dart';
 
@@ -250,8 +251,148 @@ class FakeUnimiDataSource implements UnimiDataSource {
     LibraryReservation reservation,
   ) async => Uint8List.fromList(utf8.encode('%PDF-1.4 fake'));
 
+  /// What [fetchTimetableCourses] returns.
+  List<TimetableCourse> timetableCourses = sampleTimetableCourses;
+
+  /// Every lesson the portal knows; [fetchLessons] returns those of the
+  /// courses asked for.
+  List<Lesson> allLessons = sampleLessons();
+
+  /// The course ids passed to each [fetchLessons].
+  final fetchedLessons = <List<String>>[];
+  int catalogFetchCount = 0;
+  bool timetableOffline = false;
+
+  @override
+  Future<List<TimetableCourse>> fetchTimetableCourses() async {
+    catalogFetchCount++;
+    if (timetableOffline) throw StateError('offline');
+    return timetableCourses;
+  }
+
+  @override
+  Future<List<Lesson>> fetchLessons(List<String> courseIds) async {
+    fetchedLessons.add(courseIds);
+    if (timetableOffline) throw StateError('offline');
+    return [
+      for (final l in allLessons)
+        if (courseIds.contains(l.courseId)) l,
+    ];
+  }
+
   @override
   Future<void> logout() async => hasSavedSession = false;
+}
+
+const sampleAlgorithms = TimetableCourse(
+  id: 'ECF1X-01_1',
+  code: 'F1X-01',
+  name: 'ALGORITMI AVANZATI',
+  teacher: 'A. Bianchi',
+  period: 'primo semestre',
+);
+
+const sampleAlgorithmsSecondEdition = TimetableCourse(
+  id: 'ECF1X-01_2',
+  code: 'F1X-01',
+  name: 'ALGORITMI AVANZATI Ediz: Cognomi M-Z',
+  teacher: 'C. Verdi',
+  period: 'primo semestre',
+);
+
+/// Matched by name: its code differs from the plan's.
+const sampleDistributed = TimetableCourse(
+  id: 'ECZZ9-07_1',
+  code: 'ZZ9-07',
+  name: "SISTEMI DISTRIBUITI'",
+  teacher: 'D. Neri',
+  period: 'secondo semestre',
+);
+
+/// Not in the study plan.
+const sampleVision = TimetableCourse(
+  id: 'ECF1X-09_1',
+  code: 'F1X-09',
+  name: 'COMPUTER VISION',
+  teacher: 'E. Gialli',
+  period: 'primo semestre',
+);
+
+/// The plan's CRITTOGRAFIA has no course here.
+const sampleTimetableCourses = [
+  sampleAlgorithms,
+  sampleAlgorithmsSecondEdition,
+  sampleVision,
+  sampleDistributed,
+];
+
+/// Lessons around [now] (default today): two today for ALGORITMI AVANZATI
+/// (one of them cancelled), one tomorrow for SISTEMI DISTRIBUITI, one today
+/// for COMPUTER VISION and one for the second edition of ALGORITMI.
+List<Lesson> sampleLessons([DateTime? now]) {
+  final t = now ?? DateTime.now();
+  DateTime at(int dayOffset, int hour, [int minute = 0]) =>
+      DateTime(t.year, t.month, t.day + dayOffset, hour, minute);
+  return [
+    Lesson(
+      courseId: sampleAlgorithms.id,
+      courseCode: 'F1X-01',
+      courseName: 'ALGORITMI AVANZATI',
+      start: at(0, 10, 30),
+      end: at(0, 12, 30),
+      type: 'Lezione',
+      teacher: 'Bianchi Anna',
+      teacherEmails: const ['anna.bianchi@unimi.it'],
+      room: 'Aula Magna',
+      roomCapacity: 300,
+      site: 'Settore didattico',
+      siteAddress: 'Via Celoria, 20, Milano',
+      path: 'INFORMATICA [F1X] - 1 anno',
+      notes: const ['Portare il portatile'],
+    ),
+    Lesson(
+      courseId: sampleAlgorithms.id,
+      courseCode: 'F1X-01',
+      courseName: 'ALGORITMI AVANZATI',
+      start: at(0, 14, 30),
+      end: at(0, 16, 30),
+      type: 'Esercitazione',
+      teacher: 'Bianchi Anna',
+      room: 'Aula 201',
+      site: 'Settore didattico',
+      cancelled: true,
+    ),
+    Lesson(
+      courseId: sampleAlgorithmsSecondEdition.id,
+      courseCode: 'F1X-01',
+      courseName: 'ALGORITMI AVANZATI Ediz: Cognomi M-Z',
+      start: at(0, 8, 30),
+      end: at(0, 10, 30),
+      type: 'Lezione',
+      teacher: 'Verdi Carlo',
+      room: 'Aula 301',
+    ),
+    Lesson(
+      courseId: sampleDistributed.id,
+      courseCode: 'ZZ9-07',
+      courseName: 'SISTEMI DISTRIBUITI',
+      start: at(1, 9),
+      end: at(1, 11),
+      type: 'Lezione',
+      teacher: 'Neri Dario',
+      room: 'Aula Beta',
+    ),
+    Lesson(
+      courseId: sampleVision.id,
+      courseCode: 'F1X-09',
+      courseName: 'COMPUTER VISION',
+      start: at(0, 16, 30),
+      end: at(0, 18, 30),
+      type: 'Laboratorio',
+      teacher: 'Gialli Elena',
+      room: 'Laboratorio Sigma',
+    ),
+  ];
 }
 
 /// A 1x1 PNG, standing in for a QR code.

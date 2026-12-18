@@ -14,10 +14,13 @@ abstract final class AppIcons {
   static const IconData favorite = RemixIcons.star_line;
   static const IconData favoriteActive = RemixIcons.star_fill;
   static const IconData libraryActive = RemixIcons.book_shelf_fill;
+  static const IconData timetable = RemixIcons.calendar_2_line;
+  static const IconData timetableActive = RemixIcons.calendar_2_fill;
   static const IconData profile = RemixIcons.user_3_line;
   static const IconData profileActive = RemixIcons.user_3_fill;
   static const IconData back = RemixIcons.arrow_left_s_line;
   static const IconData chevronRight = RemixIcons.arrow_right_s_line;
+  static const IconData chevronLeft = RemixIcons.arrow_left_s_line;
 
   // Content
   static const IconData personalData = RemixIcons.id_card_line;
@@ -53,6 +56,15 @@ abstract final class AppIcons {
   static const IconData closed = RemixIcons.lock_line;
   static const IconData addToCalendar = RemixIcons.calendar_schedule_line;
   static const IconData cancel = RemixIcons.close_circle_line;
+  static const IconData search = RemixIcons.search_line;
+  static const IconData add = RemixIcons.add_circle_line;
+  static const IconData added = RemixIcons.checkbox_circle_fill;
+  static const IconData remove = RemixIcons.delete_bin_line;
+  static const IconData settings = RemixIcons.settings_3_line;
+  static const IconData teacher = RemixIcons.user_star_line;
+  static const IconData room = RemixIcons.door_line;
+  static const IconData online = RemixIcons.live_line;
+  static const IconData note = RemixIcons.sticky_note_line;
 
   // Actions and states
   static const IconData logout = RemixIcons.logout_box_r_line;

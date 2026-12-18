@@ -6,10 +6,10 @@ import 'package:unimi_app/features/auth/login_screen.dart';
 import 'package:unimi_app/features/career/career_screen.dart';
 import 'package:unimi_app/features/home/home_screen.dart';
 import 'package:unimi_app/features/library/library_screen.dart';
-import 'package:unimi_app/features/profile/profile_screen.dart';
+import 'package:unimi_app/features/timetable/timetable_screen.dart';
 
-/// The logged-in app: four tabs with a bottom bar. Shows the login page
-/// when there is no session.
+/// The logged-in app: four tabs with a bottom bar (the profile opens from
+/// the avatar on Home). Shows the login page when there is no session.
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -20,8 +20,8 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
 
-  /// Tabs opened at least once. The library tab talks to another portal,
-  /// so it is built only when the user opens it.
+  /// Tabs opened at least once. The timetable and library tabs talk to
+  /// other portals, so they are built only when the user opens them.
   final _visited = <int>{0};
 
   static const _items = [
@@ -29,6 +29,11 @@ class _MainShellState extends ConsumerState<MainShell> {
       label: 'Home',
       icon: AppIcons.home,
       activeIcon: AppIcons.homeActive,
+    ),
+    AppNavItem(
+      label: 'Lezioni',
+      icon: AppIcons.timetable,
+      activeIcon: AppIcons.timetableActive,
     ),
     AppNavItem(
       label: 'Carriera',
@@ -40,12 +45,12 @@ class _MainShellState extends ConsumerState<MainShell> {
       icon: AppIcons.library,
       activeIcon: AppIcons.libraryActive,
     ),
-    AppNavItem(
-      label: 'Profilo',
-      icon: AppIcons.profile,
-      activeIcon: AppIcons.profileActive,
-    ),
   ];
+
+  void _open(int index) => setState(() {
+    _index = index;
+    _visited.add(index);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -67,30 +72,39 @@ class _MainShellState extends ConsumerState<MainShell> {
         // Home draws its own blue hero under the status bar.
         header: switch (_index) {
           0 => null,
-          1 => const AppHeader(title: 'Carriera'),
-          2 => const AppHeader(title: 'Biblioteche'),
-          _ => const AppHeader(title: 'Profilo'),
+          1 => AppHeader(
+            title: 'Lezioni',
+            actions: [
+              AppIconButton(
+                icon: AppIcons.settings,
+                semanticLabel: 'Scegli i corsi',
+                onPress: () =>
+                    Navigator.of(context).pushNamed('/timetable-courses'),
+              ),
+            ],
+          ),
+          2 => const AppHeader(title: 'Carriera'),
+          _ => const AppHeader(title: 'Biblioteche'),
         },
         body: IndexedStack(
           index: _index,
           children: [
-            HomeScreen(onOpenCareer: () => setState(() => _index = 1)),
+            HomeScreen(
+              onOpenTimetable: () => _open(1),
+              onOpenCareer: () => _open(2),
+            ),
+            if (_visited.contains(1))
+              const TimetableScreen()
+            else
+              const SizedBox.shrink(),
             const CareerScreen(),
-            if (_visited.contains(2))
+            if (_visited.contains(3))
               const LibraryScreen()
             else
               const SizedBox.shrink(),
-            const ProfileScreen(),
           ],
         ),
-        footer: AppBottomNav(
-          items: _items,
-          index: _index,
-          onChange: (index) => setState(() {
-            _index = index;
-            _visited.add(index);
-          }),
-        ),
+        footer: AppBottomNav(items: _items, index: _index, onChange: _open),
       );
     }
 

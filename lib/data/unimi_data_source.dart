@@ -5,6 +5,7 @@ import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/library.dart';
 import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/student_data.dart';
+import 'package:unimi_app/models/timetable.dart';
 
 /// Where the app gets the student's data from.
 ///
@@ -93,6 +94,14 @@ abstract interface class UnimiDataSource {
 
   /// The PDF of [reservation]. Throws [StateError] if it isn't a PDF.
   Future<Uint8List> fetchLibraryReservationPdf(LibraryReservation reservation);
+
+  /// Every teaching with a lesson timetable in the current academic year,
+  /// from the public timetable portal (orari.unimi.it), sorted by name.
+  Future<List<TimetableCourse>> fetchTimetableCourses();
+
+  /// Every lesson of the current academic year of the courses with
+  /// [courseIds] ([TimetableCourse.id]), by start.
+  Future<List<Lesson>> fetchLessons(List<String> courseIds);
 
   Future<void> logout();
 }

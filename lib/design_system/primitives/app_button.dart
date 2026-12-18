@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../theme/app_theme.dart';
+import 'app_icon.dart';
+import 'app_pressable.dart';
 import 'app_spinner.dart';
 
 enum AppButtonVariant { primary, secondary, outline, ghost, destructive }
@@ -74,5 +77,42 @@ class AppIconButton extends StatelessWidget {
     icon: Icon(icon),
     onPress: onPress,
     semanticsLabel: semanticLabel,
+  );
+}
+
+/// An icon-only button for use inside a page (not a header), with a
+/// 44-point touch target and an accessible label.
+class AppInlineIconButton extends StatelessWidget {
+  const AppInlineIconButton({
+    super.key,
+    required this.icon,
+    required this.semanticLabel,
+    required this.onPress,
+    this.color,
+  });
+
+  final IconData icon;
+  final String semanticLabel;
+  final VoidCallback? onPress;
+
+  /// Defaults to the primary text colour.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => AppPressable(
+    semanticLabel: semanticLabel,
+    onPress: onPress,
+    child: SizedBox.square(
+      dimension: 44,
+      child: Center(
+        child: AppIcon(
+          icon,
+          size: 22,
+          color: onPress == null
+              ? context.colors.mutedForeground
+              : color ?? context.colors.primaryText,
+        ),
+      ),
+    ),
   );
 }

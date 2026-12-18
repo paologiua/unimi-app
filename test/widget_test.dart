@@ -7,6 +7,7 @@ import 'package:unimi_app/main.dart';
 
 import 'package:unimi_app/design_system/design_system.dart';
 import 'package:unimi_app/features/library/library_format.dart';
+import 'package:unimi_app/features/timetable/timetable_screen.dart';
 import 'package:unimi_app/models/library.dart';
 import 'package:unimi_app/models/student_data.dart';
 import 'package:unimi_app/models/student_status.dart';
@@ -15,12 +16,14 @@ import 'package:unimi_app/services/favorite_libraries_store.dart';
 import 'package:unimi_app/services/file_sharer.dart';
 import 'package:unimi_app/services/link_opener.dart';
 import 'package:unimi_app/services/recaptcha_solver.dart';
+import 'package:unimi_app/services/timetable_store.dart';
 
 import 'fakes/fake_calendar_adder.dart';
 import 'fakes/fake_favorite_libraries_store.dart';
 import 'fakes/fake_file_sharer.dart';
 import 'fakes/fake_link_opener.dart';
 import 'fakes/fake_recaptcha_solver.dart';
+import 'fakes/fake_timetable_store.dart';
 import 'fakes/fake_unimi_data_source.dart';
 
 Widget app(
@@ -30,6 +33,7 @@ Widget app(
   FakeRecaptchaSolver? recaptcha,
   FakeCalendarAdder? calendar,
   FakeFavoriteLibrariesStore? favorites,
+  FakeTimetableStore? timetable,
 }) => ProviderScope(
   overrides: [
     unimiDataSourceProvider.overrideWithValue(source),
@@ -42,6 +46,7 @@ Widget app(
     favoriteLibrariesStoreProvider.overrideWithValue(
       favorites ?? FakeFavoriteLibrariesStore(),
     ),
+    timetableStoreProvider.overrideWithValue(timetable ?? FakeTimetableStore()),
   ],
   child: const UnimiApp(),
 );
@@ -80,7 +85,9 @@ void main() {
     expect(find.text('Algoritmi Avanzati'), findsOneWidget);
   });
 
-  testWidgets('switches tabs and logs out from the profile', (tester) async {
+  testWidgets('switches tabs and logs out from the profile on Home', (
+    tester,
+  ) async {
     await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
     await tester.pumpAndSettle();
 
@@ -89,8 +96,12 @@ void main() {
     expect(find.text('42 / 45'), findsOneWidget);
     expect(find.text('Media ponderata · 103,40/110'), findsOneWidget);
 
-    await tester.tap(find.text('Profilo').last);
+    // The profile opens from the avatar on Home.
+    await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Profilo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dati personali'), findsWidgets);
     await tester.scrollUntilVisible(
       find.text('Esci'),
       200,
@@ -133,6 +144,26 @@ void main() {
   /// Brings [finder] into view on the Home list, then taps it. If it is not
   /// built yet, the list is found from a tile on screen and pinned once,
   /// since that tile may scroll away.
+  /// Scrolls the Home list until [finder] is built and on screen.
+  Future<void> scrollHomeTo(WidgetTester tester, Finder finder) async {
+    if (finder.evaluate().isEmpty) {
+      final list = find
+          .ancestor(
+            of: find.text('Esami registrati'),
+            matching: find.byType(Scrollable),
+          )
+          .evaluate()
+          .first;
+      await tester.scrollUntilVisible(
+        finder,
+        200,
+        scrollable: find.byElementPredicate((element) => element == list),
+      );
+    }
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> scrollAndTap(WidgetTester tester, Finder finder) async {
     if (finder.evaluate().isEmpty) {
       final list = find
@@ -160,6 +191,7 @@ void main() {
     await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
     await tester.pumpAndSettle();
 
+    await scrollHomeTo(tester, find.text('Prossimi esami'));
     expect(find.text('Prossimi esami'), findsOneWidget);
     expect(find.text('Reti di Calcolatori'), findsOneWidget);
     expect(find.text('20/01/2027 · ore 09:30 · Aula 201'), findsOneWidget);
@@ -641,6 +673,147 @@ void main() {
       expect(find.text('Passate'), findsOneWidget);
       expect(find.text('BICF - 1° Piano'), findsOneWidget);
       expect(find.text('In programma'), findsNothing);
+    });
+  });
+
+  group('timetable', () {
+    /// Scrolls the page on top until [finder] shows, then taps it.
+    Future<void> scrollAndTapIn(WidgetTester tester, Finder finder) async {
+      await tester.scrollUntilVisible(
+        finder,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openTimetable(WidgetTester tester) async {
+      await tester.tap(find.text('Lezioni').last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows today\'s lessons of the plan courses', (tester) async {
+      await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
+      await tester.pumpAndSettle();
+      await openTimetable(tester);
+
+      expect(find.text(formatLongDay(DateTime.now())), findsOneWidget);
+      expect(find.text('Algoritmi avanzati'), findsNWidgets(2));
+      expect(find.text('Algoritmi avanzati ediz: cognomi m-z'), findsNothing);
+      expect(find.text('Annullata'), findsOneWidget);
+      expect(find.text('Aula Magna · Settore didattico'), findsOneWidget);
+      // Not in the plan.
+      expect(find.text('Computer vision'), findsNothing);
+    });
+
+    testWidgets('changes day and week', (tester) async {
+      await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
+      await tester.pumpAndSettle();
+      await openTimetable(tester);
+
+      final now = DateTime.now();
+      final tomorrow = DateTime(now.year, now.month, now.day + 1);
+      await tester.fling(
+        find.text('Aula Magna · Settore didattico'),
+        const Offset(-300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(formatLongDay(tomorrow)), findsOneWidget);
+      expect(find.text('Sistemi distribuiti'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Settimana successiva'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nessuna lezione'), findsOneWidget);
+
+      await tester.tap(find.text('Oggi'));
+      await tester.pumpAndSettle();
+      expect(find.text(formatLongDay(now)), findsOneWidget);
+      expect(find.text('Oggi'), findsNothing);
+    });
+
+    testWidgets('opens a lesson with its details and actions', (tester) async {
+      final links = FakeLinkOpener();
+      final calendar = FakeCalendarAdder();
+      final source = FakeUnimiDataSource(hasSavedSession: true);
+      await tester.pumpWidget(app(source, links: links, calendar: calendar));
+      await tester.pumpAndSettle();
+      await openTimetable(tester);
+
+      // A lesson still to come, whatever the time of the test.
+      final lesson = sampleLessons(DateTime.now().add(const Duration(days: 2)))
+          .first;
+      Navigator.of(tester.element(find.byType(TimetableScreen)))
+          .pushNamed('/lesson', arguments: lesson);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Algoritmi avanzati'), findsOneWidget);
+      expect(find.text('Aula · 300 posti'), findsOneWidget);
+      expect(find.text('Via Celoria, 20, Milano'), findsOneWidget);
+      expect(find.text('anna.bianchi@unimi.it'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Portare il portatile'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Portare il portatile'), findsOneWidget);
+
+      await scrollAndTapIn(tester, find.text('Aggiungi al calendario'));
+      expect(calendar.events.single.title, 'Algoritmi avanzati');
+      expect(calendar.events.single.start, lesson.start);
+      expect(calendar.events.single.location, contains('Aula Magna'));
+
+      await scrollAndTapIn(tester, find.text('Apri la mappa'));
+      expect(links.maps.single, 'Settore didattico, Via Celoria, 20, Milano');
+
+      await scrollAndTapIn(tester, find.text('Scrivi al docente'));
+      expect(links.opened.last, startsWith('mailto:anna.bianchi@unimi.it'));
+    });
+
+    testWidgets('hides a plan course and adds another one', (tester) async {
+      final store = FakeTimetableStore();
+      await tester.pumpWidget(
+        app(FakeUnimiDataSource(hasSavedSession: true), timetable: store),
+      );
+      await tester.pumpAndSettle();
+      await openTimetable(tester);
+
+      await tester.tap(find.bySemanticsLabel('Scegli i corsi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dal piano di studi'), findsOneWidget);
+      expect(find.text('Senza orario'), findsOneWidget);
+      expect(find.text('Crittografia'), findsOneWidget);
+
+      await tester.tap(find.text('Algoritmi avanzati').first);
+      await tester.pumpAndSettle();
+      expect(store.selection.hidden, {sampleAlgorithms.id});
+
+      await tester.enterText(find.byType(EditableText), 'vision');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Computer vision'));
+      await tester.pumpAndSettle();
+      expect(store.selection.extra, [sampleVision]);
+
+      await tester.enterText(find.byType(EditableText), '');
+      await tester.pumpAndSettle();
+      expect(find.text('Altri corsi'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Indietro'));
+      await tester.pumpAndSettle();
+      expect(find.text('Computer vision'), findsOneWidget);
+      expect(find.text('Algoritmi avanzati'), findsNothing);
+    });
+
+    testWidgets('shows today\'s lessons on Home', (tester) async {
+      await tester.pumpWidget(app(FakeUnimiDataSource(hasSavedSession: true)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lezioni di oggi'), findsOneWidget);
+      await tester.tap(find.text('Orario'));
+      await tester.pumpAndSettle();
+      expect(find.text(formatLongDay(DateTime.now())), findsOneWidget);
     });
   });
 }
