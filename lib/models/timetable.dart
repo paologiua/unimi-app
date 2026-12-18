@@ -183,8 +183,11 @@ class TimetableSelection {
 
 /// Matches each exam of [exams] to the courses of [catalog] with the same
 /// code, or else the same name. Codes are compared without punctuation
-/// ("FBA-89" and "FBA89-" are the same), names without case, accents and
-/// apostrophes. Every edition of a match is kept.
+/// ("FBA-89" and "FBA89-" are the same); names with [nameKey]. Every
+/// edition of a match is kept.
+///
+/// In practice the name decides: the exam registration service uses other
+/// codes than the timetable portal ("F943F" against "FBA-111").
 PlanTimetable matchPlanCourses(
   List<PlanExam> exams,
   List<TimetableCourse> catalog,
@@ -193,15 +196,14 @@ PlanTimetable matchPlanCourses(
   final byName = <String, List<TimetableCourse>>{};
   for (final course in catalog) {
     (byCode[normalizeCode(course.code)] ??= []).add(course);
-    (byName[normalizeName(course.name)] ??= []).add(course);
+    (byName[nameKey(course.name)] ??= []).add(course);
   }
   final courses = <TimetableCourse>[];
   final unmatched = <PlanExam>[];
   for (final exam in exams) {
     final code = normalizeCode(exam.code);
     final found =
-        (code.isEmpty ? null : byCode[code]) ??
-        byName[normalizeName(exam.name)];
+        (code.isEmpty ? null : byCode[code]) ?? byName[nameKey(exam.name)];
     if (found == null) {
       unmatched.add(exam);
     } else {
@@ -211,6 +213,24 @@ PlanTimetable matchPlanCourses(
     }
   }
   return PlanTimetable(courses: courses, unmatched: unmatched);
+}
+
+/// What two names of the same course have in common: [normalizeName]
+/// without the edition or shift ("Ediz: Cognomi A-L", "Turno: ...") and
+/// with the words in the singular, roughly ("HEURISTICS ALGORITHMS" and
+/// "Heuristic algorithms" give "HEURISTIC ALGORITHM").
+String nameKey(String name) {
+  final base = name.replaceFirst(
+    RegExp(r'\s+(ediz|turno)\s*:.*$', caseSensitive: false),
+    '',
+  );
+  return normalizeName(base)
+      .split(' ')
+      .map(
+        (w) =>
+            w.length > 3 && w.endsWith('S') ? w.substring(0, w.length - 1) : w,
+      )
+      .join(' ');
 }
 
 /// "fba-89" → "FBA89".

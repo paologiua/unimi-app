@@ -141,6 +141,27 @@ void main() {
       expect(plan.courses, [skills]);
     });
 
+    test('by name, with every edition and singular or plural words', () {
+      const heuristics = TimetableCourse(
+        id: 'ECFBA-111_1',
+        code: 'FBA-111',
+        name: 'HEURISTICS ALGORITHMS',
+      );
+      final plan = matchPlanCourses(
+        [
+          const PlanExam(code: 'F943F', name: 'HEURISTIC ALGORITHMS'),
+          const PlanExam(code: 'F9499', name: "ALGORITMI E COMPLESSITA'"),
+        ],
+        [...catalog, heuristics],
+      );
+      expect(plan.courses, [heuristics, algorithms, algorithms2]);
+      expect(plan.unmatched, isEmpty);
+      expect(
+        nameKey('Algoritmi e complessità Ediz: Cognomi M-Z'),
+        'ALGORITMI E COMPLESSITA',
+      );
+    });
+
     test('keeps the exams with no course apart', () {
       final plan = matchPlanCourses([
         const PlanExam(code: 'Z9', name: 'CRITTOGRAFIA'),
