@@ -3,7 +3,7 @@ import 'package:unimi_app/design_system/design_system.dart';
 import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/models/last_exam.dart';
 
-/// The last recorded exam, with its grade in an orange badge.
+/// The last recorded exam, with its grade in a soft blue badge.
 class LastGradeTile extends StatelessWidget {
   const LastGradeTile({super.key, required this.exam});
 
@@ -52,13 +52,13 @@ class LastGradeTile extends StatelessWidget {
                     vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: colors.highlight,
+                    color: colors.primarySoft,
                     borderRadius: AppRadii.pillAll,
                   ),
                   child: AppText(
                     exam.vote,
                     variant: AppTextVariant.title,
-                    color: colors.onHighlight,
+                    color: colors.onPrimarySoft,
                     maxLines: 1,
                   ),
                 ),
