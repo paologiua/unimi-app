@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:unimi_app/models/confirmed_registration.dart';
+import 'package:unimi_app/models/course_info.dart';
 import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/library.dart';
 import 'package:unimi_app/models/notice.dart';
@@ -102,6 +103,30 @@ abstract interface class UnimiDataSource {
   /// Every lesson of the current academic year of the courses with
   /// [courseIds] ([TimetableCourse.id]), by start.
   Future<List<Lesson>> fetchLessons(List<String> courseIds);
+
+  /// The academic years of the teaching catalog of www.unimi.it, by their
+  /// last year (2027 for 2026/2027), most recent first.
+  Future<List<int>> fetchTeachingYears();
+
+  /// The teachings of the academic year ending [endYear] whose name
+  /// contains [query], from the catalog of www.unimi.it.
+  Future<List<TeachingHit>> searchTeachings(int endYear, String query);
+
+  /// The teaching with the timetable portal [code] ([Lesson.courseCode]) in
+  /// the academic year ending [endYear], null if there is none.
+  Future<CourseInfo?> fetchTeachingByCode(int endYear, String code);
+
+  /// The teaching page at [url] ([TeachingHit.url]), a page of
+  /// www.unimi.it. Throws [ArgumentError] for any other URL.
+  Future<CourseInfo> fetchTeaching(String url);
+
+  /// The courses of the degree course named [degree] in the StudentiUniMi
+  /// network, with their Telegram groups. [degreeType] is unimia's "Tipo di
+  /// corso". Empty if the network doesn't have the degree.
+  Future<List<StudentsCourse>> fetchStudentsCourses({
+    required String degree,
+    required String degreeType,
+  });
 
   Future<void> logout();
 }

@@ -4,6 +4,7 @@ import 'package:unimi_app/controllers/exam_sessions_controller.dart';
 import 'package:unimi_app/design_system/design_system.dart';
 import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/features/shared/list_skeleton.dart';
+import 'package:unimi_app/models/course_info.dart';
 import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/services/link_opener.dart';
 
@@ -41,6 +42,25 @@ class ExamSessionsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 AppText.headline(titleCase(exam.name)),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Appear(
+            child: AppTileGroup(
+              children: [
+                AppTile(
+                  leading: AppIcon(
+                    AppIcons.courseInfo,
+                    color: context.colors.primaryText,
+                  ),
+                  title: 'Informazioni sul corso',
+                  subtitle: 'Programma, docenti, MyAriel e gruppo Telegram',
+                  onPress: () => Navigator.of(context).pushNamed(
+                    '/course-info',
+                    arguments: CourseRef(name: exam.name, code: exam.code),
+                  ),
+                ),
               ],
             ),
           ),

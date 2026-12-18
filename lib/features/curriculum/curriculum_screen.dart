@@ -3,6 +3,7 @@ import 'package:unimi_app/design_system/design_system.dart';
 import 'package:unimi_app/features/curriculum/widgets/course_tile.dart';
 import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/features/shared/student_data_view.dart';
+import 'package:unimi_app/models/course_info.dart';
 import 'package:unimi_app/models/curriculum_data.dart';
 
 class CurriculumScreen extends StatelessWidget {
@@ -73,7 +74,17 @@ class CurriculumScreen extends StatelessWidget {
             label: 'Insegnamenti',
             children: [
               for (final (i, course) in courses.indexed)
-                CourseTile(course: course, tint: tintFor(context, i)),
+                CourseTile(
+                  course: course,
+                  tint: tintFor(context, i),
+                  onPress: () => Navigator.of(context).pushNamed(
+                    '/course-info',
+                    arguments: CourseRef(
+                      name: course.course,
+                      code: course.code,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

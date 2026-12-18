@@ -6,8 +6,10 @@ import 'package:unimi_app/data/unimi_data_source_provider.dart';
 import 'package:unimi_app/main.dart';
 
 import 'package:unimi_app/design_system/design_system.dart';
+import 'package:unimi_app/features/course_info/course_info_screen.dart';
 import 'package:unimi_app/features/library/library_format.dart';
 import 'package:unimi_app/features/timetable/timetable_screen.dart';
+import 'package:unimi_app/models/course_info.dart';
 import 'package:unimi_app/models/library.dart';
 import 'package:unimi_app/models/student_data.dart';
 import 'package:unimi_app/models/student_status.dart';
@@ -814,6 +816,152 @@ void main() {
       await tester.tap(find.text('Orario'));
       await tester.pumpAndSettle();
       expect(find.text(formatLongDay(DateTime.now())), findsOneWidget);
+    });
+  });
+
+  group('course info', () {
+    /// A source whose catalog has the current year, not the one before, and
+    /// the one before that, whenever the test runs.
+    FakeUnimiDataSource courseSource() {
+      final current = academicEndYear(DateTime.now());
+      return FakeUnimiDataSource(hasSavedSession: true)
+        ..teachingYears = [current, current - 1, current - 2]
+        ..teachingCatalog = {
+          current: sampleTeachingCatalog[2027]!,
+          current - 2: sampleTeachingCatalog[2025]!,
+        };
+    }
+
+    /// The page's vertical list, not the years scrolling sideways.
+    final pageScrollable = find
+        .byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        )
+        .last;
+
+    Future<void> scrollAndTapIn(WidgetTester tester, Finder finder) async {
+      await tester.scrollUntilVisible(finder, 200, scrollable: pageScrollable);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openStudyPlanCourse(WidgetTester tester) async {
+      Navigator.of(tester.element(find.text('Carriera').last))
+          .pushNamed('/curriculum');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Algoritmi Avanzati'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opens a course page from the study plan', (tester) async {
+      final links = FakeLinkOpener();
+      final source = courseSource();
+      await tester.pumpWidget(app(source, links: links));
+      await tester.pumpAndSettle();
+      await openStudyPlanCourse(tester);
+
+      expect(find.byType(CourseInfoScreen), findsOneWidget);
+      expect(source.teachingSearches.single.$2, 'ALGORITMI AVANZATI');
+      expect(find.text('Algoritmi avanzati'), findsOneWidget);
+      expect(find.text('6 CFU · 48 ore · INF/01 · Italiano'), findsOneWidget);
+      expect(
+        find.text('Saper progettare algoritmi efficienti.'),
+        findsOneWidget,
+      );
+      // The program of a single edition starts open, the rest closed.
+      await tester.scrollUntilVisible(
+        find.text('* Algoritmi di approssimazione'),
+        200,
+        scrollable: pageScrollable,
+      );
+      expect(find.text('Esame orale.'), findsNothing);
+      await scrollAndTapIn(
+        tester,
+        find.text('Modalità di verifica dell’apprendimento'),
+      );
+      expect(find.text('Esame orale.'), findsOneWidget);
+
+      await scrollAndTapIn(tester, find.text('MyAriel'));
+      expect(
+        links.opened.last,
+        'https://myariel.unimi.it/course/view.php?id=1',
+      );
+      await scrollAndTapIn(tester, find.text('Gruppo Telegram'));
+      expect(links.opened.last, 'https://t.me/+algoritmi');
+      // The university lists a MyAriel site: no older Ariel site.
+      expect(find.text('Ariel'), findsNothing);
+    });
+
+    testWidgets('shows the course in earlier academic years', (tester) async {
+      final current = academicEndYear(DateTime.now());
+      final source = courseSource();
+      await tester.pumpWidget(app(source));
+      await tester.pumpAndSettle();
+      await openStudyPlanCourse(tester);
+
+      await tester.tap(find.text(academicYearLabel(current - 1)));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Non presente nel ${academicYearLabel(current - 1)}'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(academicYearLabel(current - 2)));
+      await tester.pumpAndSettle();
+      expect(find.text('Responsabile: Neri Carlo'), findsOneWidget);
+      expect(find.text('Grafi e flussi.'), findsOneWidget);
+      // No site from the university that year: the one the students know.
+      await tester.scrollUntilVisible(
+        find.text('Ariel'),
+        200,
+        scrollable: pageScrollable,
+      );
+      expect(find.text('Ariel'), findsOneWidget);
+
+      // Back to a year already seen: not downloaded again.
+      await tester.tap(find.text(academicYearLabel(current)));
+      await tester.pumpAndSettle();
+      expect(source.teachingSearches, hasLength(3));
+    });
+
+    testWidgets('works without the StudentiUniMi network', (tester) async {
+      final source = courseSource()..studentsCoursesError = StateError('down');
+      await tester.pumpWidget(app(source));
+      await tester.pumpAndSettle();
+      await openStudyPlanCourse(tester);
+
+      expect(find.text('6 CFU · 48 ore · INF/01 · Italiano'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Pagina su unimi.it'),
+        200,
+        scrollable: pageScrollable,
+      );
+      expect(find.text('Gruppo Telegram'), findsNothing);
+    });
+
+    testWidgets('opens the course of a lesson by its timetable code', (
+      tester,
+    ) async {
+      final current = academicEndYear(DateTime.now());
+      final source = courseSource()
+        ..teachingsByCode = {
+          (current, 'F1X-01'): sampleTeachingPages.values.first,
+        };
+      await tester.pumpWidget(app(source));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lezioni').last);
+      await tester.pumpAndSettle();
+
+      final lesson = sampleLessons(DateTime.now()).first;
+      Navigator.of(tester.element(find.byType(TimetableScreen)))
+          .pushNamed('/lesson', arguments: lesson);
+      await tester.pumpAndSettle();
+      await scrollAndTapIn(tester, find.text('Informazioni sul corso'));
+
+      expect(find.byType(CourseInfoScreen), findsOneWidget);
+      expect(find.text('6 CFU · 48 ore · INF/01 · Italiano'), findsOneWidget);
+      expect(source.teachingSearches, isEmpty);
     });
   });
 }

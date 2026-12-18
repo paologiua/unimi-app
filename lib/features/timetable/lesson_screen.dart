@@ -4,6 +4,7 @@ import 'package:unimi_app/design_system/design_system.dart';
 import 'package:unimi_app/features/library/library_format.dart';
 import 'package:unimi_app/features/shared/list_skeleton.dart';
 import 'package:unimi_app/features/timetable/timetable_format.dart';
+import 'package:unimi_app/models/course_info.dart';
 import 'package:unimi_app/models/timetable.dart';
 import 'package:unimi_app/services/calendar_adder.dart';
 import 'package:unimi_app/services/link_opener.dart';
@@ -86,6 +87,22 @@ class LessonScreen extends ConsumerWidget {
           ),
         ),
       InfoTileGroup(label: 'Dettagli', entries: facts),
+      AppTileGroup(
+        children: [
+          AppTile(
+            leading: AppIcon(AppIcons.courseInfo, color: colors.primaryText),
+            title: 'Informazioni sul corso',
+            subtitle: 'Programma, docenti, MyAriel e gruppo Telegram',
+            onPress: () => Navigator.of(context).pushNamed(
+              '/course-info',
+              arguments: CourseRef(
+                name: lesson.courseName,
+                timetableCode: lesson.courseCode,
+              ),
+            ),
+          ),
+        ],
+      ),
       if (lesson.notes.isNotEmpty)
         AppCard(
           child: Column(

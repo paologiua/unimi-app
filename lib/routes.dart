@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:unimi_app/features/course_info/course_info_screen.dart';
 import 'package:unimi_app/features/curriculum/curriculum_screen.dart';
 import 'package:unimi_app/features/events/events_screen.dart';
 import 'package:unimi_app/features/exam_sessions/degree_exams_screen.dart';
@@ -43,4 +44,5 @@ final Map<String, WidgetBuilder> routes = {
   '/library-reservation-pdf': (context) => const LibraryPdfScreen(),
   '/lesson': (context) => const LessonScreen(),
   '/timetable-courses': (context) => const TimetableCoursesScreen(),
+  '/course-info': (context) => const CourseInfoScreen(),
 };

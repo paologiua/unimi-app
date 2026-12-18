@@ -4,12 +4,15 @@ import 'dart:typed_data';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:unimi_app/data/course_info/course_info_api.dart';
 import 'package:unimi_app/data/library/library_api.dart';
 import 'package:unimi_app/data/scraping/unimi_html_parser.dart';
+import 'package:unimi_app/data/studenti_unimi/studenti_unimi_api.dart';
 import 'package:unimi_app/data/timetable/timetable_api.dart';
 import 'package:unimi_app/data/scraping/unimi_http_client.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/confirmed_registration.dart';
+import 'package:unimi_app/models/course_info.dart';
 import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/library.dart';
 import 'package:unimi_app/models/notice.dart';
@@ -65,6 +68,12 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
 
   /// The public timetable portal: no login, its own connection.
   late final _timetable = TimetableApi();
+
+  /// The public teaching pages of www.unimi.it: no login.
+  late final _courseInfo = CourseInfoApi();
+
+  /// The public API of the StudentiUniMi network.
+  late final _studentiUnimi = StudentiUnimiApi();
 
   static Future<Directory?> _persistentQrStore() async {
     final dir = await getApplicationSupportDirectory();
@@ -410,6 +419,29 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
   @override
   Future<List<Lesson>> fetchLessons(List<String> courseIds) =>
       _timetable.fetchLessons(courseIds);
+
+  @override
+  Future<List<int>> fetchTeachingYears() => _courseInfo.fetchYears();
+
+  @override
+  Future<List<TeachingHit>> searchTeachings(int endYear, String query) =>
+      _courseInfo.search(endYear, query);
+
+  @override
+  Future<CourseInfo?> fetchTeachingByCode(int endYear, String code) =>
+      _courseInfo.fetchByCode(endYear, code);
+
+  @override
+  Future<CourseInfo> fetchTeaching(String url) => _courseInfo.fetchPage(url);
+
+  @override
+  Future<List<StudentsCourse>> fetchStudentsCourses({
+    required String degree,
+    required String degreeType,
+  }) => _studentiUnimi.fetchCourses(
+    degree: plainDegreeName(degree),
+    type: studentsDegreeType(degreeType),
+  );
 
   @override
   Future<List<DateTime>> fetchLibraryDays(

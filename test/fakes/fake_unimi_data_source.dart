@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/career_data.dart';
 import 'package:unimi_app/models/confirmed_registration.dart';
+import 'package:unimi_app/models/course_info.dart';
 import 'package:unimi_app/models/curriculum_data.dart';
 import 'package:unimi_app/models/exam_booking.dart';
 import 'package:unimi_app/models/exam_session.dart';
@@ -280,9 +281,168 @@ class FakeUnimiDataSource implements UnimiDataSource {
     ];
   }
 
+  /// What [fetchTeachingYears] returns.
+  List<int> teachingYears = const [2027, 2026, 2025];
+
+  /// The teaching catalog by year: [searchTeachings] returns the rows whose
+  /// title contains the query, ignoring case.
+  Map<int, List<TeachingHit>> teachingCatalog = sampleTeachingCatalog;
+
+  /// The teaching pages by URL, for [fetchTeaching].
+  Map<String, CourseInfo> teachingPages = sampleTeachingPages;
+
+  /// The teaching pages by (year, timetable code), for
+  /// [fetchTeachingByCode].
+  Map<(int, String), CourseInfo> teachingsByCode = const {};
+
+  /// (year, query) of each [searchTeachings].
+  final teachingSearches = <(int, String)>[];
+
+  @override
+  Future<List<int>> fetchTeachingYears() async => teachingYears;
+
+  @override
+  Future<List<TeachingHit>> searchTeachings(int endYear, String query) async {
+    teachingSearches.add((endYear, query));
+    return [
+      for (final hit in teachingCatalog[endYear] ?? const <TeachingHit>[])
+        if (hit.title.toLowerCase().contains(query.toLowerCase())) hit,
+    ];
+  }
+
+  @override
+  Future<CourseInfo?> fetchTeachingByCode(int endYear, String code) async =>
+      teachingsByCode[(endYear, code)];
+
+  @override
+  Future<CourseInfo> fetchTeaching(String url) async =>
+      teachingPages[url] ?? (throw StateError('No page at $url'));
+
+  /// What [fetchStudentsCourses] returns, or fails with.
+  List<StudentsCourse> studentsCourses = sampleStudentsCourses;
+  Object? studentsCoursesError;
+
+  @override
+  Future<List<StudentsCourse>> fetchStudentsCourses({
+    required String degree,
+    required String degreeType,
+  }) async {
+    if (studentsCoursesError case final error?) throw error;
+    return studentsCourses;
+  }
+
   @override
   Future<void> logout() async => hasSavedSession = false;
 }
+
+const _teachingBase =
+    'https://www.unimi.it/it/corsi/insegnamenti-dei-corsi-di-laurea';
+
+final sampleTeachingCatalog = <int, List<TeachingHit>>{
+  2027: const [
+    TeachingHit(
+      title: 'Algoritmi avanzati',
+      url: '$_teachingBase/2027/algoritmi-avanzati',
+      teachers: ['Bianchi Anna'],
+      cfu: '6',
+      degreeCourses: [
+        "Informatica (Classe LM-18)-immatricolati nell'a.a. 2025/26",
+      ],
+    ),
+    TeachingHit(
+      title: 'Algoritmi avanzati',
+      url: '$_teachingBase/2027/algoritmi-avanzati-0',
+      teachers: ['Bianchi Anna'],
+      cfu: '6',
+      degreeCourses: [
+        "Informatica (Classe LM-18)-immatricolati nell'a.a. 2026/2027",
+      ],
+    ),
+  ],
+  2025: const [
+    TeachingHit(
+      title: 'Algoritmi avanzati',
+      url: '$_teachingBase/2025/algoritmi-avanzati',
+      teachers: ['Neri Carlo'],
+      cfu: '6',
+      degreeCourses: [
+        "Informatica (Classe LM-18)-immatricolati dall'a.a. 2014/2015 al "
+            '2024/2025',
+      ],
+    ),
+  ],
+};
+
+final sampleTeachingPages = <String, CourseInfo>{
+  '$_teachingBase/2027/algoritmi-avanzati': const CourseInfo(
+    title: 'Algoritmi avanzati',
+    url: '$_teachingBase/2027/algoritmi-avanzati',
+    academicYear: '2026/2027',
+    cfu: '6',
+    hours: '48',
+    ssd: 'INF/01',
+    language: 'Italiano',
+    objectives: ['Saper progettare algoritmi efficienti.'],
+    period: 'Primo semestre',
+    assessment: 'Esame',
+    grading: 'voto verbalizzato in trentesimi',
+    editions: [
+      CourseEdition(
+        name: 'Edizione unica',
+        coordinator: 'Bianchi Anna',
+        period: 'Primo semestre',
+        sections: [
+          CourseSection(
+            title: 'Programma',
+            paragraphs: ['* Algoritmi di approssimazione', '- Tecniche greedy'],
+          ),
+          CourseSection(
+            title: 'Modalità di verifica dell’apprendimento',
+            paragraphs: ['Esame orale.'],
+          ),
+        ],
+      ),
+    ],
+    teachers: [
+      CourseTeacher(
+        name: 'Bianchi Anna',
+        officeHours: ['Su appuntamento', 'via Celoria 18'],
+      ),
+    ],
+    teachingSites: [
+      CourseLink(
+        label: 'Algoritmi avanzati (a.a. 2026/27)',
+        url: 'https://myariel.unimi.it/course/view.php?id=1',
+      ),
+    ],
+  ),
+  '$_teachingBase/2025/algoritmi-avanzati': const CourseInfo(
+    title: 'Algoritmi avanzati',
+    url: '$_teachingBase/2025/algoritmi-avanzati',
+    academicYear: '2024/2025',
+    cfu: '6',
+    editions: [
+      CourseEdition(
+        name: 'Edizione unica',
+        coordinator: 'Neri Carlo',
+        sections: [
+          CourseSection(title: 'Programma', paragraphs: ['Grafi e flussi.']),
+        ],
+      ),
+    ],
+  ),
+};
+
+const sampleStudentsCourses = [
+  StudentsCourse(
+    name: 'Algoritmi avanzati',
+    groupTitle: 'Algoritmi avanzati - Informatica magistrale',
+    telegramUrl: 'https://t.me/+algoritmi',
+    links: [
+      CourseLink(label: 'Ariel', url: 'https://abianchi.ariel.ctu.unimi.it/'),
+    ],
+  ),
+];
 
 const sampleAlgorithms = TimetableCourse(
   id: 'ECF1X-01_1',

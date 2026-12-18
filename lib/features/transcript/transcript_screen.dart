@@ -3,6 +3,7 @@ import 'package:unimi_app/design_system/design_system.dart';
 import 'package:unimi_app/features/shared/formatters.dart';
 import 'package:unimi_app/features/shared/student_data_view.dart';
 import 'package:unimi_app/features/transcript/widgets/exam_tile.dart';
+import 'package:unimi_app/models/course_info.dart';
 import 'package:unimi_app/models/transcript.dart';
 
 /// The "libretto": every recorded exam, most recent first.
@@ -80,12 +81,33 @@ class TranscriptScreen extends StatelessWidget {
               label: 'Esami registrati',
               children: [
                 for (final (i, exam) in exams.indexed)
-                  ExamTile(exam: exam, tint: tintFor(context, i)),
+                  ExamTile(
+                    exam: exam,
+                    tint: tintFor(context, i),
+                    onPress: () => Navigator.of(context).pushNamed(
+                      '/course-info',
+                      arguments: CourseRef(
+                        name: exam.course,
+                        takenOn: _parseDate(exam.date),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// "15-02-2026" → that day, null if unreadable.
+  static DateTime? _parseDate(String date) {
+    final m = RegExp(r'^(\d{2})-(\d{2})-(\d{4})$').firstMatch(date.trim());
+    if (m == null) return null;
+    return DateTime(
+      int.parse(m.group(3)!),
+      int.parse(m.group(2)!),
+      int.parse(m.group(1)!),
     );
   }
 

@@ -8,6 +8,7 @@ export 'components/async_value_view.dart';
 export 'components/bento_grid.dart';
 export 'components/empty_state.dart';
 export 'components/error_state.dart';
+export 'components/expandable_section.dart';
 export 'components/geometric_backdrop.dart';
 export 'components/info_tile_group.dart';
 export 'components/progress_ring.dart';

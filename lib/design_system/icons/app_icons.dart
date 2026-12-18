@@ -65,6 +65,11 @@ abstract final class AppIcons {
   static const IconData room = RemixIcons.door_line;
   static const IconData online = RemixIcons.live_line;
   static const IconData note = RemixIcons.sticky_note_line;
+  static const IconData courseInfo = RemixIcons.information_line;
+  static const IconData teachingSite = RemixIcons.book_read_line;
+  static const IconData telegram = RemixIcons.telegram_line;
+  static const IconData website = RemixIcons.global_line;
+  static const IconData editions = RemixIcons.stack_line;
 
   // Actions and states
   static const IconData logout = RemixIcons.logout_box_r_line;
