@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/career_data.dart';
 import 'package:unimi_app/models/confirmed_registration.dart';
@@ -103,6 +106,18 @@ class FakeUnimiDataSource implements UnimiDataSource {
   Future<List<ConfirmedRegistration>> fetchConfirmedRegistrations() async {
     if (sessionExpired) throw const SessionExpiredException();
     return registrations;
+  }
+
+  /// (code, date) pairs passed to [fetchRegistrationReceipt].
+  final fetchedReceipts = <(String, String)>[];
+
+  @override
+  Future<Uint8List> fetchRegistrationReceipt(
+    String examCode,
+    String date,
+  ) async {
+    fetchedReceipts.add((examCode, date));
+    return Uint8List.fromList(utf8.encode('%PDF-1.4 fake'));
   }
 
   @override

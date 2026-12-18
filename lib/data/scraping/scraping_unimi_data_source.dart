@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
@@ -229,6 +231,38 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
       }
     }
     return registrations;
+  }
+
+  @override
+  Future<Uint8List> fetchRegistrationReceipt(
+    String examCode,
+    String date,
+  ) async {
+    final list = await _getExamPage(Uri.parse(confirmedRegistrationsUrl));
+    final link = UnimiHtmlParser.parseConfirmedRegistrations(list.html)
+        .where((row) => row.$1.code == examCode && row.$1.date == date)
+        .firstOrNull
+        ?.$2;
+    if (link == null) throw StateError('Registration not found');
+
+    final summary = await _getExamPage(list.uri.resolve(link));
+    final receipt = UnimiHtmlParser.receiptLink(summary.html);
+    if (receipt == null) throw StateError('Receipt not found');
+    final uri = summary.uri.resolve(receipt);
+    _checkReadOnly(uri);
+
+    final response = await (await _http).getBytes(uri.toString());
+    if (_isCasLogin(response.realUri)) throw const SessionExpiredException();
+    final bytes = Uint8List.fromList(response.data ?? const []);
+    // "%PDF": anything else is an error page.
+    final isPdf =
+        bytes.length > 4 &&
+        bytes[0] == 0x25 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x44 &&
+        bytes[3] == 0x46;
+    if (!isPdf) throw StateError('The receipt is not a PDF');
+    return bytes;
   }
 
   /// [session] with its "Ulteriori informazioni" box, loaded like the site's

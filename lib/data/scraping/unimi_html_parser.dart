@@ -394,6 +394,18 @@ class UnimiHtmlParser {
           ),
   ];
 
+  /// The link of "Salva ricevuta in pdf" in a registration summary, relative
+  /// to the page. Null if missing.
+  static String? receiptLink(String html) {
+    for (final a in BeautifulSoup(html).findAll('a')) {
+      final href = a.attributes['href'] ?? '';
+      if (href.contains('IResourceListener') && href.contains('print')) {
+        return href;
+      }
+    }
+    return null;
+  }
+
   /// [registration] completed with its summary ("Riepilogo Iscrizione
   /// Appello"): a label and a value per field.
   static ConfirmedRegistration parseRegistrationSummary(

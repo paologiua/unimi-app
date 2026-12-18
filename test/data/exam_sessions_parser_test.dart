@@ -169,4 +169,12 @@ void main() {
       ],
     );
   });
+
+  test('finds the receipt link of a registration', () {
+    expect(
+      UnimiHtmlParser.receiptLink(registrationSummaryHtml),
+      '../esame/iscrizioneAppelloRiepilogo?4-IResourceListener-form-print',
+    );
+    expect(UnimiHtmlParser.receiptLink(confirmedRegistrationsHtml), isNull);
+  });
 }

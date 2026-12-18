@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:unimi_app/controllers/auth_controller.dart';
@@ -22,6 +24,11 @@ Future<List<ExamSession>> examSessions(Ref ref, String examCode) =>
 @riverpod
 Future<List<ConfirmedRegistration>> confirmedRegistrations(Ref ref) =>
     _load(ref, (source) => source.fetchConfirmedRegistrations());
+
+/// The PDF receipt of a registration, downloaded while it is shown.
+@riverpod
+Future<Uint8List> registrationReceipt(Ref ref, String examCode, String date) =>
+    _load(ref, (source) => source.fetchRegistrationReceipt(examCode, date));
 
 /// Sends the user back to the login if the single sign-on has expired.
 Future<T> _load<T>(

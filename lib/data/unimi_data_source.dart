@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:unimi_app/models/confirmed_registration.dart';
 import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/notice.dart';
@@ -35,6 +37,11 @@ abstract interface class UnimiDataSource {
   /// (time, place, confirmation code). Read only.
   /// Throws [SessionExpiredException] if the user must log in again.
   Future<List<ConfirmedRegistration>> fetchConfirmedRegistrations();
+
+  /// The PDF receipt of the registration to the session of the exam with
+  /// [examCode] on [date] (dd/MM/yyyy).
+  /// Throws [StateError] if the registration or its receipt isn't found.
+  Future<Uint8List> fetchRegistrationReceipt(String examCode, String date);
 
   Future<void> logout();
 }

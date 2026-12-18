@@ -201,5 +201,151 @@ final confirmedRegistrationsProvider =
 // ignore: unused_element
 typedef ConfirmedRegistrationsRef =
     AutoDisposeFutureProviderRef<List<ConfirmedRegistration>>;
+String _$registrationReceiptHash() =>
+    r'aa4600a530439c4184a0bc329bf1c1137e093cb6';
+
+/// The PDF receipt of a registration, downloaded while it is shown.
+///
+/// Copied from [registrationReceipt].
+@ProviderFor(registrationReceipt)
+const registrationReceiptProvider = RegistrationReceiptFamily();
+
+/// The PDF receipt of a registration, downloaded while it is shown.
+///
+/// Copied from [registrationReceipt].
+class RegistrationReceiptFamily extends Family<AsyncValue<Uint8List>> {
+  /// The PDF receipt of a registration, downloaded while it is shown.
+  ///
+  /// Copied from [registrationReceipt].
+  const RegistrationReceiptFamily();
+
+  /// The PDF receipt of a registration, downloaded while it is shown.
+  ///
+  /// Copied from [registrationReceipt].
+  RegistrationReceiptProvider call(String examCode, String date) {
+    return RegistrationReceiptProvider(examCode, date);
+  }
+
+  @override
+  RegistrationReceiptProvider getProviderOverride(
+    covariant RegistrationReceiptProvider provider,
+  ) {
+    return call(provider.examCode, provider.date);
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'registrationReceiptProvider';
+}
+
+/// The PDF receipt of a registration, downloaded while it is shown.
+///
+/// Copied from [registrationReceipt].
+class RegistrationReceiptProvider extends AutoDisposeFutureProvider<Uint8List> {
+  /// The PDF receipt of a registration, downloaded while it is shown.
+  ///
+  /// Copied from [registrationReceipt].
+  RegistrationReceiptProvider(String examCode, String date)
+    : this._internal(
+        (ref) =>
+            registrationReceipt(ref as RegistrationReceiptRef, examCode, date),
+        from: registrationReceiptProvider,
+        name: r'registrationReceiptProvider',
+        debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+            ? null
+            : _$registrationReceiptHash,
+        dependencies: RegistrationReceiptFamily._dependencies,
+        allTransitiveDependencies:
+            RegistrationReceiptFamily._allTransitiveDependencies,
+        examCode: examCode,
+        date: date,
+      );
+
+  RegistrationReceiptProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.examCode,
+    required this.date,
+  }) : super.internal();
+
+  final String examCode;
+  final String date;
+
+  @override
+  Override overrideWith(
+    FutureOr<Uint8List> Function(RegistrationReceiptRef provider) create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: RegistrationReceiptProvider._internal(
+        (ref) => create(ref as RegistrationReceiptRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        examCode: examCode,
+        date: date,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<Uint8List> createElement() {
+    return _RegistrationReceiptProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RegistrationReceiptProvider &&
+        other.examCode == examCode &&
+        other.date == date;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, examCode.hashCode);
+    hash = _SystemHash.combine(hash, date.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+mixin RegistrationReceiptRef on AutoDisposeFutureProviderRef<Uint8List> {
+  /// The parameter `examCode` of this provider.
+  String get examCode;
+
+  /// The parameter `date` of this provider.
+  String get date;
+}
+
+class _RegistrationReceiptProviderElement
+    extends AutoDisposeFutureProviderElement<Uint8List>
+    with RegistrationReceiptRef {
+  _RegistrationReceiptProviderElement(super.provider);
+
+  @override
+  String get examCode => (origin as RegistrationReceiptProvider).examCode;
+  @override
+  String get date => (origin as RegistrationReceiptProvider).date;
+}
+
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

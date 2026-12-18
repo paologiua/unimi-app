@@ -59,6 +59,24 @@ class UnimiHttpClient {
     ),
   );
 
+  /// A file, such as a PDF, following redirects like [get].
+  Future<Response<List<int>>> getBytes(String url) async {
+    var response = await _dio.get<List<int>>(
+      url,
+      options: Options(responseType: ResponseType.bytes),
+    );
+    for (var hops = 0; hops < _maxRedirects; hops++) {
+      final status = response.statusCode ?? 0;
+      final location = response.headers.value('location');
+      if (status < 300 || status >= 400 || location == null) return response;
+      response = await _dio.get<List<int>>(
+        response.realUri.resolve(location).toString(),
+        options: Options(responseType: ResponseType.bytes),
+      );
+    }
+    throw StateError('Too many redirects');
+  }
+
   Future<void> clearCookies() => _cookieJar.deleteAll();
 
   /// Follows 30x responses as GET requests, like a browser does.

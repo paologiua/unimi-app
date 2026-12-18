@@ -119,6 +119,18 @@ class _RegistrationCard extends StatelessWidget {
               ),
               AppText(r.confirmationCode, variant: AppTextVariant.bodyStrong),
             ],
+            if (r.code.isNotEmpty && r.date.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppButton(
+                label: 'Ricevuta',
+                icon: AppIcons.pdf,
+                variant: AppButtonVariant.outline,
+                size: AppButtonSize.sm,
+                expand: false,
+                onPress: () =>
+                    Navigator.of(context).pushNamed('/receipt', arguments: r),
+              ),
+            ],
           ],
         ),
       ),

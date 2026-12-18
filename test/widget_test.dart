@@ -1,25 +1,32 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
 import 'package:unimi_app/data/unimi_data_source_provider.dart';
 import 'package:unimi_app/main.dart';
 
 import 'package:unimi_app/design_system/design_system.dart';
 import 'package:unimi_app/models/student_data.dart';
 import 'package:unimi_app/models/student_status.dart';
+import 'package:unimi_app/services/file_sharer.dart';
 import 'package:unimi_app/services/link_opener.dart';
 
+import 'fakes/fake_file_sharer.dart';
 import 'fakes/fake_link_opener.dart';
 import 'fakes/fake_unimi_data_source.dart';
 
-Widget app(FakeUnimiDataSource source, {FakeLinkOpener? links}) =>
-    ProviderScope(
-      overrides: [
-        unimiDataSourceProvider.overrideWithValue(source),
-        linkOpenerProvider.overrideWithValue(links ?? FakeLinkOpener()),
-      ],
-      child: const UnimiApp(),
-    );
+Widget app(
+  FakeUnimiDataSource source, {
+  FakeLinkOpener? links,
+  FakeFileSharer? sharer,
+}) => ProviderScope(
+  overrides: [
+    unimiDataSourceProvider.overrideWithValue(source),
+    linkOpenerProvider.overrideWithValue(links ?? FakeLinkOpener()),
+    fileSharerProvider.overrideWithValue(sharer ?? FakeFileSharer()),
+  ],
+  child: const UnimiApp(),
+);
 
 void main() {
   testWidgets('shows the login form without a saved session', (tester) async {
@@ -279,6 +286,32 @@ void main() {
     expect(find.text('Presidente: Neri Giulia'), findsOneWidget);
     expect(find.text('Iscrizione n. 3'), findsOneWidget);
     expect(find.text('1A23BCDEF4-56GH'), findsOneWidget);
+  });
+
+  testWidgets('opens the receipt of a registration', (tester) async {
+    final source = FakeUnimiDataSource(hasSavedSession: true);
+    final sharer = FakeFileSharer();
+    await tester.pumpWidget(app(source, sharer: sharer));
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Reti di Calcolatori'));
+    await tester.tap(find.text('Ricevuta'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(source.fetchedReceipts, [('F1X04', '20/01/2099')]);
+    expect(find.byType(PdfViewer), findsOneWidget);
+
+    await tester.tap(find.text('Salva o condividi'));
+    await tester.pump();
+    expect(sharer.shared.map((s) => s.$1), [
+      'Ricevuta Basi di Dati 20-01-2099.pdf',
+    ]);
+    expect(String.fromCharCodes(sharer.shared.single.$2), startsWith('%PDF'));
+
+    // Let the viewer's timers finish once it is gone.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('shows study regime and badge in the personal data', (

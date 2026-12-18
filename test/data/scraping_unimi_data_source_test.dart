@@ -270,6 +270,45 @@ void main() {
       throw DioException(requestOptions: RequestOptions(path: url));
     }
 
+    test('downloads the receipt of a registration', () async {
+      final adapter = _FakeAdapter((uri) {
+        if (uri.query.contains('IResourceListener-form-print')) {
+          return ResponseBody.fromString(
+            '%PDF-1.4 receipt',
+            200,
+            headers: {
+              Headers.contentTypeHeader: ['application/pdf'],
+            },
+          );
+        }
+        return site(uri);
+      });
+      final pdf = await _source(adapter)
+          .fetchRegistrationReceipt('F1X04', '20/01/2027');
+      expect(utf8.decode(pdf), '%PDF-1.4 receipt');
+      expect(
+        adapter.requested.last.toString(),
+        'https://studente.unimi.it/foIscrizioneEsami/esame/'
+        'iscrizioneAppelloRiepilogo?4-IResourceListener-form-print',
+      );
+    });
+
+    test('refuses a receipt that is not a PDF', () async {
+      final adapter = _FakeAdapter(
+        (uri) => uri.query.contains('IResourceListener')
+            ? _page('<html>Errore</html>')
+            : site(uri),
+      );
+      await expectLater(
+        _source(adapter).fetchRegistrationReceipt('F1X04', '20/01/2027'),
+        throwsStateError,
+      );
+      await expectLater(
+        _source(adapter).fetchRegistrationReceipt('F1X04', '01/01/2000'),
+        throwsStateError,
+      );
+    });
+
     test('loads each registration with its summary', () async {
       final adapter = _FakeAdapter(site);
       final registrations = await _source(adapter)
