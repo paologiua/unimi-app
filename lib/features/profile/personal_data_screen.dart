@@ -21,6 +21,7 @@ class PersonalDataScreen extends StatelessWidget {
   Widget _content(StudentData student) {
     final ProfileData data = student.profile;
     final StudentStatus status = student.status;
+    final degree = degreeParts(data.degree);
     final groups = [
       InfoTileGroup(
         label: 'Studente',
@@ -42,8 +43,20 @@ class PersonalDataScreen extends StatelessWidget {
       InfoTileGroup(
         label: 'Iscrizione',
         entries: [
-          InfoEntry('Tipo di corso', data.degreeType, icon: AppIcons.school),
-          InfoEntry('Corso', data.degree, icon: AppIcons.curriculum),
+          InfoEntry(
+            'Tipo di corso',
+            degreeTypeLabel(data.degreeType),
+            icon: AppIcons.school,
+          ),
+          InfoEntry('Corso', degree.name, icon: AppIcons.curriculum),
+          if (degree.degreeClass.isNotEmpty)
+            InfoEntry(
+              'Classe di laurea',
+              degree.degreeClass,
+              icon: AppIcons.flag,
+            ),
+          if (degree.code.isNotEmpty)
+            InfoEntry('Codice del corso', degree.code, icon: AppIcons.badge),
           InfoEntry(
             'Anno',
             data.year > 0 ? '${data.year}°' : '',

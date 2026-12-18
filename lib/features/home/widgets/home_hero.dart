@@ -80,7 +80,7 @@ class HomeHero extends StatelessWidget {
                       const SizedBox(height: AppSpacing.xs),
                       AppText(
                         [
-                          profile.degree,
+                          degreeLabel(profile.degreeType, profile.degree),
                           if (profile.year > 0) '${profile.year}° anno',
                         ].join(' · '),
                         variant: AppTextVariant.bodySmall,

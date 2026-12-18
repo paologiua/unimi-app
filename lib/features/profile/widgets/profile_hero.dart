@@ -13,10 +13,7 @@ class ProfileHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final degree = [
-      profile.degreeType,
-      profile.degree,
-    ].where((s) => s.isNotEmpty).join(' · ');
+    final degree = degreeLabel(profile.degreeType, profile.degree);
 
     return AppCard.hero(
       semanticLabel: 'Tessera studente',
