@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unimi_app/controllers/auth_controller.dart';
+import 'package:unimi_app/controllers/library_controller.dart';
 import 'package:unimi_app/controllers/student_controller.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/data/unimi_data_source_provider.dart';
@@ -100,5 +101,58 @@ void main() {
 
     expect(container.read(authControllerProvider).value, AuthStatus.loggedOut);
     expect(source.hasSavedSession, isFalse);
+  });
+
+  group('libraries', () {
+    test('a booking refreshes the list of bookings', () async {
+      container = createContainer(hasSavedSession: true);
+      await container.read(authControllerProvider.future);
+      container.listen(libraryReservationsProvider, (_, __) {});
+      expect(
+        await container.read(libraryReservationsProvider.future),
+        hasLength(1),
+      );
+
+      final room = sampleLibraryCatalog.libraries.first.rooms.first;
+      final day = DateTime(2027, 1, 11);
+      final slot = (await source.fetchLibrarySlots(
+        room,
+        day,
+        room.durations.first,
+      )).first;
+      await container
+          .read(libraryActionsProvider.notifier)
+          .book(slot, recaptchaToken: 'token');
+
+      final bookings = await container.read(libraryReservationsProvider.future);
+      expect(bookings, hasLength(2));
+      expect(source.recaptchaTokens, ['token']);
+
+      await container
+          .read(libraryActionsProvider.notifier)
+          .cancel(bookings.first);
+      expect(
+        await container.read(libraryReservationsProvider.future),
+        hasLength(1),
+      );
+    });
+
+    test('an expired session while loading bookings logs out', () async {
+      container = createContainer(hasSavedSession: true);
+      await container.read(authControllerProvider.future);
+      source.sessionExpired = true;
+
+      final bookings = container.listen(
+        libraryReservationsProvider,
+        (_, __) {},
+      );
+      await pumpEventQueue();
+
+      expect(
+        container.read(authControllerProvider).value,
+        AuthStatus.loggedOut,
+      );
+      expect(bookings.read().error, isA<SessionExpiredException>());
+    });
   });
 }

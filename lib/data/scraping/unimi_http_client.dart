@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
@@ -57,6 +59,18 @@ class UnimiHttpClient {
         headers: headers,
       ),
     ),
+  );
+
+  /// A JSON request body, for the APIs of the booking portals. Redirects
+  /// aren't followed: these APIs answer directly.
+  Future<Response<String>> postJson(
+    String url,
+    Object? body, {
+    Map<String, String>? headers,
+  }) => _dio.post<String>(
+    url,
+    data: body == null ? null : jsonEncode(body),
+    options: Options(contentType: Headers.jsonContentType, headers: headers),
   );
 
   /// A file, such as a PDF, following redirects like [get].

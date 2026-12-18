@@ -6,7 +6,7 @@ part of 'exam_sessions_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$planExamsHash() => r'b8470ba43e2fa0eb96c7b02d5a42fe43ca13c536';
+String _$planExamsHash() => r'011aea049681ea74ee74f7a4684d7539d3db979c';
 
 /// The exams of the study plan still to take, with their sessions.
 ///
@@ -25,7 +25,7 @@ final planExamsProvider = AutoDisposeFutureProvider<List<PlanExam>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef PlanExamsRef = AutoDisposeFutureProviderRef<List<PlanExam>>;
-String _$degreeExamsHash() => r'f5f55c1b5c031f57634209631aaefa3055f79fe1';
+String _$degreeExamsHash() => r'930d4c823f4b31cebe75abff0bd3f02a8f8244aa';
 
 /// The exams of the degree course not passed yet: in the plan and not.
 ///
@@ -50,7 +50,7 @@ typedef DegreeExamsRef =
     AutoDisposeFutureProviderRef<
       ({List<PlanExam> plan, List<PlanExam> others})
     >;
-String _$examSessionsHash() => r'40af36a4def5e32602162205e7aed193bbd0dcbb';
+String _$examSessionsHash() => r'c67f6c24b1ee453bf6becfb91ecba27611cac2da';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -205,7 +205,7 @@ class _ExamSessionsProviderElement
 }
 
 String _$confirmedRegistrationsHash() =>
-    r'41c90250dcd7fe2593ce3bc582eb2d0bde9d0469';
+    r'4db9e37a106fbd8a4df722afe9da2a418247cdc4';
 
 /// The exam sessions the student has registered for, with their summary.
 ///
@@ -227,7 +227,7 @@ final confirmedRegistrationsProvider =
 typedef ConfirmedRegistrationsRef =
     AutoDisposeFutureProviderRef<List<ConfirmedRegistration>>;
 String _$registrationReceiptHash() =>
-    r'aa4600a530439c4184a0bc329bf1c1137e093cb6';
+    r'374b6010b032683c06c1189a7c3cb87cd65c25f5';
 
 /// The PDF receipt of a registration, downloaded while it is shown.
 ///

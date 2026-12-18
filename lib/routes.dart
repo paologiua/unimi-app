@@ -7,6 +7,10 @@ import 'package:unimi_app/features/exam_sessions/plan_exams_screen.dart';
 import 'package:unimi_app/features/exam_sessions/receipt_screen.dart';
 import 'package:unimi_app/features/exam_sessions/registrations_screen.dart';
 import 'package:unimi_app/features/fees/fees_screen.dart';
+import 'package:unimi_app/features/library/library_pdf_screen.dart';
+import 'package:unimi_app/features/library/library_reservation_screen.dart';
+import 'package:unimi_app/features/library/library_reservations_screen.dart';
+import 'package:unimi_app/features/library/library_room_screen.dart';
 import 'package:unimi_app/features/notices/notice_detail_screen.dart';
 import 'package:unimi_app/features/notices/notices_screen.dart';
 import 'package:unimi_app/features/profile/personal_data_screen.dart';
@@ -29,4 +33,8 @@ final Map<String, WidgetBuilder> routes = {
   '/exam-sessions': (context) => const ExamSessionsScreen(),
   '/registrations': (context) => const RegistrationsScreen(),
   '/receipt': (context) => const ReceiptScreen(),
+  '/library-room': (context) => const LibraryRoomScreen(),
+  '/library-reservations': (context) => const LibraryReservationsScreen(),
+  '/library-reservation': (context) => const LibraryReservationScreen(),
+  '/library-reservation-pdf': (context) => const LibraryPdfScreen(),
 };

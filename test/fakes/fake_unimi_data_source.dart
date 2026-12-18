@@ -8,6 +8,7 @@ import 'package:unimi_app/models/curriculum_data.dart';
 import 'package:unimi_app/models/exam_booking.dart';
 import 'package:unimi_app/models/exam_session.dart';
 import 'package:unimi_app/models/fees.dart';
+import 'package:unimi_app/models/library.dart';
 import 'package:unimi_app/models/last_exam.dart';
 import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/profile_data.dart';
@@ -137,9 +138,186 @@ class FakeUnimiDataSource implements UnimiDataSource {
     return Uint8List.fromList(utf8.encode('%PDF-1.4 fake'));
   }
 
+  /// The student's library bookings: [book] and [cancel] change them.
+  late final libraryReservations = [...sampleLibraryReservations];
+
+  /// Tokens received with each booking.
+  final recaptchaTokens = <String>[];
+
+  /// What the next booking fails with, if anything.
+  Object? bookingError;
+
+  LibraryCatalog libraryCatalog = sampleLibraryCatalog;
+
+  @override
+  Future<LibraryCatalog> fetchLibraryCatalog() async => libraryCatalog;
+
+  @override
+  Future<List<DateTime>> fetchLibraryDays(
+    LibraryRoom room,
+    Duration duration,
+  ) async => [DateTime(2027, 1, 11), DateTime(2027, 1, 12)];
+
+  @override
+  Future<List<LibrarySlot>> fetchLibrarySlots(
+    LibraryRoom room,
+    DateTime day,
+    Duration duration,
+  ) async => [
+    for (final hour in [9, 10, 11])
+      LibrarySlot(
+        room: room,
+        start: DateTime(day.year, day.month, day.day, hour),
+        end: DateTime(day.year, day.month, day.day, hour).add(duration),
+        available: hour == 10 ? 0 : 8,
+        total: 8,
+      ),
+  ];
+
+  @override
+  Future<LibraryReservation> bookLibrarySeat(
+    LibrarySlot slot, {
+    required String recaptchaToken,
+  }) async {
+    if (bookingError case final error?) throw error;
+    recaptchaTokens.add(recaptchaToken);
+    final booking = LibraryReservation(
+      code: 'B00K${libraryReservations.length}',
+      start: slot.start,
+      end: slot.end,
+      roomId: slot.room.id,
+      roomName: slot.room.name,
+      libraryName: slot.room.libraryName,
+      seat: 'Posto 3',
+      status: 'CONFERMATA',
+      repeatId: 900,
+      entryId: 800,
+      qrCode: sampleQrPng,
+    );
+    libraryReservations.add(booking);
+    return booking;
+  }
+
+  @override
+  Future<LibraryReservation> createLibraryAccessPass(
+    LibraryRoom pass, {
+    required String recaptchaToken,
+  }) async {
+    recaptchaTokens.add(recaptchaToken);
+    final now = DateTime.now();
+    final booking = LibraryReservation(
+      code: 'QRPASS',
+      start: now,
+      end: DateTime(now.year, now.month, now.day, 23, 59),
+      roomId: pass.id,
+      roomName: pass.name,
+      libraryName: pass.libraryName,
+      status: 'CONFERMATA',
+      qrCode: sampleQrPng,
+    );
+    libraryReservations.add(booking);
+    return booking;
+  }
+
+  @override
+  Future<List<LibraryReservation>> fetchLibraryReservations() async {
+    if (sessionExpired) throw const SessionExpiredException();
+    return [...libraryReservations]..sort((a, b) => b.start.compareTo(a.start));
+  }
+
+  /// Whether the portal knows the QR code of the bookings.
+  bool qrKnown = true;
+
+  @override
+  Future<LibraryReservation> fetchLibraryReservationDetail(
+    LibraryReservation reservation,
+  ) async => reservation.withDetail(
+    entryId: 800,
+    qrCode: qrKnown ? sampleQrPng : null,
+  );
+
+  /// Codes of the cancelled bookings.
+  final cancelled = <String>[];
+
+  @override
+  Future<void> cancelLibraryReservation(LibraryReservation reservation) async {
+    cancelled.add(reservation.code);
+    libraryReservations.removeWhere((r) => r.code == reservation.code);
+  }
+
+  @override
+  Future<Uint8List> fetchLibraryReservationPdf(
+    LibraryReservation reservation,
+  ) async => Uint8List.fromList(utf8.encode('%PDF-1.4 fake'));
+
   @override
   Future<void> logout() async => hasSavedSession = false;
 }
+
+/// A 1x1 PNG, standing in for a QR code.
+final sampleQrPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
+
+const sampleBookableRoom = LibraryRoom(
+  id: 30,
+  name: 'Egittologia - consultazione materiali della biblioteca',
+  libraryId: 34,
+  libraryName: 'Biblioteca di Egittologia',
+  description: 'Consultazione in sede, riservata agli utenti @unimi.it.',
+  durations: [Duration(hours: 1), Duration(minutes: 90), Duration(hours: 2)],
+  seats: 8,
+);
+
+const sampleFreeRoom = LibraryRoom(
+  id: 143,
+  name: 'BSGU - Sala Centrale',
+  libraryId: 68,
+  libraryName: 'Biblioteca di Studi giuridici e umanistici - Sala Centrale',
+  description:
+      "Da giovedì 10/12 l'accesso alla Sala Centrale è libero: se non hai la "
+      'Carta La Statale, genera il QR Code di accesso.',
+  durations: [Duration(hours: 1)],
+  seats: 120,
+  access: RoomAccess.free,
+);
+
+const sampleAccessPass = LibraryRoom(
+  id: 176,
+  name: 'Accesso tramite QR Code',
+  libraryId: 79,
+  libraryName: "Biblioteche dell'Ateneo",
+);
+
+const sampleLibraryCatalog = LibraryCatalog(
+  libraries: [
+    Library(
+      id: 34,
+      name: 'Biblioteca di Egittologia',
+      rooms: [sampleBookableRoom],
+    ),
+    Library(
+      id: 68,
+      name: 'Biblioteca di Studi giuridici e umanistici - Sala Centrale',
+      rooms: [sampleFreeRoom],
+    ),
+  ],
+  accessPass: sampleAccessPass,
+);
+
+final sampleLibraryReservations = [
+  LibraryReservation(
+    code: 'OLD001',
+    start: DateTime(2025, 6, 6, 16, 30),
+    end: DateTime(2025, 6, 6, 17, 30),
+    roomId: 50,
+    roomName: 'BICF - 1° Piano',
+    libraryName: 'Biblioteca BICF',
+    seat: 'Posto P1 13',
+    status: 'CONFERMATA',
+    repeatId: 100,
+  ),
+];
 
 const sampleRegistrations = [
   ConfirmedRegistration(

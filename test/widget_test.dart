@@ -6,24 +6,42 @@ import 'package:unimi_app/data/unimi_data_source_provider.dart';
 import 'package:unimi_app/main.dart';
 
 import 'package:unimi_app/design_system/design_system.dart';
+import 'package:unimi_app/features/library/library_format.dart';
+import 'package:unimi_app/models/library.dart';
 import 'package:unimi_app/models/student_data.dart';
 import 'package:unimi_app/models/student_status.dart';
+import 'package:unimi_app/services/calendar_adder.dart';
+import 'package:unimi_app/services/favorite_libraries_store.dart';
 import 'package:unimi_app/services/file_sharer.dart';
 import 'package:unimi_app/services/link_opener.dart';
+import 'package:unimi_app/services/recaptcha_solver.dart';
 
+import 'fakes/fake_calendar_adder.dart';
+import 'fakes/fake_favorite_libraries_store.dart';
 import 'fakes/fake_file_sharer.dart';
 import 'fakes/fake_link_opener.dart';
+import 'fakes/fake_recaptcha_solver.dart';
 import 'fakes/fake_unimi_data_source.dart';
 
 Widget app(
   FakeUnimiDataSource source, {
   FakeLinkOpener? links,
   FakeFileSharer? sharer,
+  FakeRecaptchaSolver? recaptcha,
+  FakeCalendarAdder? calendar,
+  FakeFavoriteLibrariesStore? favorites,
 }) => ProviderScope(
   overrides: [
     unimiDataSourceProvider.overrideWithValue(source),
     linkOpenerProvider.overrideWithValue(links ?? FakeLinkOpener()),
     fileSharerProvider.overrideWithValue(sharer ?? FakeFileSharer()),
+    recaptchaSolverProvider.overrideWithValue(
+      recaptcha ?? FakeRecaptchaSolver(),
+    ),
+    calendarAdderProvider.overrideWithValue(calendar ?? FakeCalendarAdder()),
+    favoriteLibrariesStoreProvider.overrideWithValue(
+      favorites ?? FakeFavoriteLibrariesStore(),
+    ),
   ],
   child: const UnimiApp(),
 );
@@ -370,5 +388,259 @@ void main() {
 
     expect(find.text('Ciao, Mario'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('libraries', () {
+    /// Scrolls the page in front until [finder] shows, then taps it.
+    /// [page] is a text of the page, to scroll its list and not another.
+    Future<void> tapVisible(
+      WidgetTester tester,
+      Finder finder, {
+      String? page,
+    }) async {
+      if (finder.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          finder,
+          200,
+          scrollable: page == null
+              ? find.byType(Scrollable).last
+              : find
+                    .ancestor(
+                      of: find.text(page),
+                      matching: find.byType(Scrollable),
+                    )
+                    .first,
+        );
+      }
+      await tester.ensureVisible(finder.first);
+      await tester.pumpAndSettle();
+      await tester.tap(finder.hitTestable().first);
+      await tester.pumpAndSettle();
+    }
+
+    Future<FakeUnimiDataSource> openLibraries(
+      WidgetTester tester, {
+      FakeFileSharer? sharer,
+      FakeRecaptchaSolver? recaptcha,
+      FakeCalendarAdder? calendar,
+      FakeFavoriteLibrariesStore? favorites,
+      LibraryCatalog catalog = sampleLibraryCatalog,
+    }) async {
+      final source = FakeUnimiDataSource(hasSavedSession: true)
+        ..libraryCatalog = catalog;
+      await tester.pumpWidget(
+        app(
+          source,
+          sharer: sharer,
+          recaptcha: recaptcha,
+          calendar: calendar,
+          favorites: favorites,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Biblioteche').last);
+      await tester.pumpAndSettle();
+      return source;
+    }
+
+    testWidgets('lists the rooms by library and how to enter', (tester) async {
+      await openLibraries(tester);
+
+      expect(find.text('Nessuna prenotazione in programma.'), findsOneWidget);
+      expect(find.text('Accesso con QR code'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text(sampleFreeRoom.name),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Biblioteca di Egittologia'), findsOneWidget);
+      expect(find.text('Su prenotazione'), findsOneWidget);
+      expect(find.text('Accesso libero'), findsOneWidget);
+    });
+
+    testWidgets('books a seat and shows its QR code', (tester) async {
+      final recaptcha = FakeRecaptchaSolver();
+      final source = await openLibraries(tester, recaptcha: recaptcha);
+
+      await tapVisible(tester, find.text(sampleBookableRoom.name));
+      expect(find.text('Durata'), findsOneWidget);
+      expect(find.text(formatLongDay(DateTime(2027, 1, 11))), findsOneWidget);
+      // 10:00 is full: only the free times are offered.
+      expect(find.text('10:00 – 11:00'), findsNothing);
+
+      await tester.tap(find.text('mar 12'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2 ore'));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('09:00 – 11:00'));
+      expect(find.text('Prenoti un posto?'), findsOneWidget);
+      await tester.tap(find.text('Prenota'));
+      await tester.pumpAndSettle();
+
+      expect(recaptcha.solved, 1);
+      expect(source.recaptchaTokens, ['test-token']);
+      final booking = source.libraryReservations.last;
+      expect(booking.start, DateTime(2027, 1, 12, 9));
+      expect(booking.end, DateTime(2027, 1, 12, 11));
+      expect(find.text('Prenotazione'), findsOneWidget);
+      expect(find.text(booking.code), findsWidgets);
+      expect(
+        find.bySemanticsLabel('QR code della prenotazione'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('does not book when the reCAPTCHA is abandoned', (
+      tester,
+    ) async {
+      final source = await openLibraries(
+        tester,
+        recaptcha: FakeRecaptchaSolver(token: null),
+      );
+      await tapVisible(tester, find.text(sampleBookableRoom.name));
+      await tapVisible(tester, find.text('09:00 – 10:00'));
+      await tester.tap(find.text('Prenota'));
+      await tester.pumpAndSettle();
+
+      expect(source.recaptchaTokens, isEmpty);
+      expect(find.text('Durata'), findsOneWidget);
+    });
+
+    testWidgets('explains free access and generates the QR pass', (
+      tester,
+    ) async {
+      final source = await openLibraries(tester);
+      await tapVisible(tester, find.text(sampleFreeRoom.name));
+
+      expect(find.textContaining("l'accesso alla Sala Centrale"), findsOne);
+      expect(find.text('Durata'), findsNothing);
+      await tapVisible(tester, find.text('Genera QR code'));
+
+      expect(source.libraryReservations.last.code, 'QRPASS');
+      expect(find.text('QRPASS'), findsWidgets);
+      expect(find.text('Pass di accesso'), findsOneWidget);
+      // Not a seat: nothing to cancel or put in the calendar.
+      expect(find.text('Annulla prenotazione'), findsNothing);
+      expect(find.text('Aggiungi al calendario'), findsNothing);
+
+      // Back on the room, the pass of today is shown again, not made anew.
+      await tester
+          .state<NavigatorState>(find.byType(Navigator).last)
+          .maybePop();
+      await tester.pumpAndSettle();
+      expect(find.text('Genera QR code'), findsNothing);
+      await tapVisible(tester, find.text('Mostra il QR code'));
+      expect(find.text('Pass di accesso'), findsOneWidget);
+      expect(source.recaptchaTokens, hasLength(1));
+    });
+
+    testWidgets('shows the starred libraries first', (tester) async {
+      // Tall enough for every library to be built at once.
+      tester.view.physicalSize = const Size(1200, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final favorites = FakeFavoriteLibrariesStore();
+      await openLibraries(tester, favorites: favorites);
+      final [first, second] = [
+        for (final l in sampleLibraryCatalog.libraries) l.name,
+      ];
+      double top(String name) => tester.getTopLeft(find.text(name)).dy;
+      Future<void> star(String name) async {
+        // The group's label merges its semantics: find the button itself.
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is AppPressable && w.semanticLabel == name,
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      expect(top(first), lessThan(top(second)));
+      await star('Metti $second tra le preferite');
+      expect(top(second), lessThan(top(first)));
+      expect(favorites.saved, {sampleLibraryCatalog.libraries.last.id});
+
+      await star('Togli $second dalle preferite');
+      expect(top(first), lessThan(top(second)));
+      expect(favorites.saved, isEmpty);
+    });
+
+    testWidgets('hides the QR pass when no room has free access', (
+      tester,
+    ) async {
+      await openLibraries(
+        tester,
+        catalog: LibraryCatalog(
+          libraries: [
+            for (final library in sampleLibraryCatalog.libraries)
+              if (library.rooms.every((r) => r.access != RoomAccess.free))
+                library,
+          ],
+          accessPass: sampleLibraryCatalog.accessPass,
+        ),
+      );
+
+      expect(find.text(sampleBookableRoom.name), findsOneWidget);
+      expect(find.text('Accesso con QR code'), findsNothing);
+    });
+
+    testWidgets('adds a booking to the calendar and cancels it', (
+      tester,
+    ) async {
+      final calendar = FakeCalendarAdder();
+      final source = await openLibraries(tester, calendar: calendar);
+      await tapVisible(tester, find.text(sampleBookableRoom.name));
+      await tapVisible(tester, find.text('09:00 – 10:00'));
+      await tester.tap(find.text('Prenota'));
+      await tester.pumpAndSettle();
+      final code = source.libraryReservations.last.code;
+
+      await tapVisible(
+        tester,
+        find.text('Aggiungi al calendario'),
+        page: 'Dettagli',
+      );
+      final event = calendar.events.single;
+      final booking = source.libraryReservations.last;
+      expect(event.title, sampleBookableRoom.name);
+      expect((event.start, event.end), (booking.start, booking.end));
+      expect(event.location, booking.libraryName);
+      expect(event.notes, contains(code));
+
+      await tester.ensureVisible(find.text('Annulla prenotazione'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Annulla prenotazione'));
+      // The button spins while the dialog is open: no pumpAndSettle.
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Annulli la prenotazione?'), findsOneWidget);
+      await tester.tap(find.text('Annulla prenotazione').last);
+      await tester.pumpAndSettle();
+      expect(source.cancelled, [code]);
+      expect(find.text('Durata'), findsOneWidget);
+    });
+
+    testWidgets('points to the PDF when the QR code is not known', (
+      tester,
+    ) async {
+      final source = await openLibraries(tester);
+      source.qrKnown = false;
+      await tester.tap(find.text('Tutte'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('BICF - 1° Piano'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('è nel PDF'), findsOneWidget);
+      expect(find.text('Apri il PDF con il QR code'), findsOneWidget);
+    });
+
+    testWidgets('lists past bookings', (tester) async {
+      await openLibraries(tester);
+      await tester.tap(find.text('Tutte'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Passate'), findsOneWidget);
+      expect(find.text('BICF - 1° Piano'), findsOneWidget);
+      expect(find.text('In programma'), findsNothing);
+    });
   });
 }

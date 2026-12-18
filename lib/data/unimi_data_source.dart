@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:unimi_app/models/confirmed_registration.dart';
 import 'package:unimi_app/models/exam_session.dart';
+import 'package:unimi_app/models/library.dart';
 import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/student_data.dart';
 
@@ -50,7 +51,61 @@ abstract interface class UnimiDataSource {
   /// Throws [StateError] if the registration or its receipt isn't found.
   Future<Uint8List> fetchRegistrationReceipt(String examCode, String date);
 
+  /// The libraries with their reading rooms and the QR access pass, from
+  /// the library booking portal (prenotabiblio.sba.unimi.it).
+  Future<LibraryCatalog> fetchLibraryCatalog();
+
+  /// The days from today on with free times for a booking of [duration] in
+  /// [room].
+  /// Throws [SessionExpiredException] if the user must log in again.
+  Future<List<DateTime>> fetchLibraryDays(LibraryRoom room, Duration duration);
+
+  /// The times of [day] at which a booking of [duration] in [room] can start.
+  Future<List<LibrarySlot>> fetchLibrarySlots(
+    LibraryRoom room,
+    DateTime day,
+    Duration duration,
+  );
+
+  /// Books a seat at [slot]. [recaptchaToken] is the answer to the portal's
+  /// reCAPTCHA. Throws [LibraryBookingException] if the portal refuses.
+  Future<LibraryReservation> bookLibrarySeat(
+    LibrarySlot slot, {
+    required String recaptchaToken,
+  });
+
+  /// A QR access pass, valid today until closing time, for the libraries
+  /// with free access, for whoever has no Carta La Statale.
+  Future<LibraryReservation> createLibraryAccessPass(
+    LibraryRoom pass, {
+    required String recaptchaToken,
+  });
+
+  /// The bookings of the student, newest first.
+  Future<List<LibraryReservation>> fetchLibraryReservations();
+
+  /// [reservation] with its QR code.
+  Future<LibraryReservation> fetchLibraryReservationDetail(
+    LibraryReservation reservation,
+  );
+
+  Future<void> cancelLibraryReservation(LibraryReservation reservation);
+
+  /// The PDF of [reservation]. Throws [StateError] if it isn't a PDF.
+  Future<Uint8List> fetchLibraryReservationPdf(LibraryReservation reservation);
+
   Future<void> logout();
+}
+
+/// The library booking portal refused a request, with a message for the
+/// user.
+class LibraryBookingException implements Exception {
+  const LibraryBookingException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'LibraryBookingException: $message';
 }
 
 class InvalidCredentialsException implements Exception {

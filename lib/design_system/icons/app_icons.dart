@@ -10,6 +10,10 @@ abstract final class AppIcons {
   static const IconData homeActive = RemixIcons.home_5_fill;
   static const IconData career = RemixIcons.graduation_cap_line;
   static const IconData careerActive = RemixIcons.graduation_cap_fill;
+  static const IconData library = RemixIcons.book_shelf_line;
+  static const IconData favorite = RemixIcons.star_line;
+  static const IconData favoriteActive = RemixIcons.star_fill;
+  static const IconData libraryActive = RemixIcons.book_shelf_fill;
   static const IconData profile = RemixIcons.user_3_line;
   static const IconData profileActive = RemixIcons.user_3_fill;
   static const IconData back = RemixIcons.arrow_left_s_line;
@@ -43,6 +47,12 @@ abstract final class AppIcons {
   static const IconData pdf = RemixIcons.file_pdf_2_line;
   static const IconData link = RemixIcons.external_link_line;
   static const IconData share = RemixIcons.share_line;
+  static const IconData qrCode = RemixIcons.qr_code_line;
+  static const IconData seat = RemixIcons.armchair_line;
+  static const IconData freeAccess = RemixIcons.door_open_line;
+  static const IconData closed = RemixIcons.lock_line;
+  static const IconData addToCalendar = RemixIcons.calendar_schedule_line;
+  static const IconData cancel = RemixIcons.close_circle_line;
 
   // Actions and states
   static const IconData logout = RemixIcons.logout_box_r_line;

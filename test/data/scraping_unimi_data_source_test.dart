@@ -62,6 +62,7 @@ ScrapingUnimiDataSource _source(_FakeAdapter adapter) =>
     ScrapingUnimiDataSource(
       cookieJarFactory: () async => CookieJar(),
       dio: Dio()..httpClientAdapter = adapter,
+      libraryQrStore: () async => null,
     );
 
 void main() {

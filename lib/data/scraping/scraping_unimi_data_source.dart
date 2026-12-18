@@ -1,24 +1,33 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:unimi_app/data/library/library_api.dart';
 import 'package:unimi_app/data/scraping/unimi_html_parser.dart';
 import 'package:unimi_app/data/scraping/unimi_http_client.dart';
 import 'package:unimi_app/data/unimi_data_source.dart';
 import 'package:unimi_app/models/confirmed_registration.dart';
 import 'package:unimi_app/models/exam_session.dart';
+import 'package:unimi_app/models/library.dart';
 import 'package:unimi_app/models/notice.dart';
 import 'package:unimi_app/models/student_data.dart';
 
 /// [UnimiDataSource] that logs in through the CAS form and scrapes the
 /// unimia portal home page and "Carriera" tab.
 class ScrapingUnimiDataSource implements UnimiDataSource {
-  /// [dio] can be given to stub the network in tests.
+  /// [dio] can be given to stub the network in tests, and
+  /// [libraryQrStore] to keep the QR codes of library bookings elsewhere
+  /// (returning null keeps them in memory only).
   ScrapingUnimiDataSource({
     Future<CookieJar> Function()? cookieJarFactory,
     this._dio,
-  }) : _cookieJarFactory = cookieJarFactory ?? _persistentCookieJar;
+    Future<Directory?> Function()? libraryQrStore,
+  }) : _cookieJarFactory = cookieJarFactory ?? _persistentCookieJar,
+       _libraryQrStore = libraryQrStore ?? _persistentQrStore;
+
+  final Future<Directory?> Function() _libraryQrStore;
 
   static const casLoginUrl = 'https://cas.unimi.it/login';
   static const casLogoutUrl = 'https://cas.unimi.it/logout';
@@ -48,6 +57,14 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
   final Future<CookieJar> Function() _cookieJarFactory;
   final Dio? _dio;
   Future<UnimiHttpClient>? _client;
+
+  /// The library booking portal, logged in with the same CAS cookies.
+  late final _library = LibraryApi(() => _http, qrStore: _libraryQrStore);
+
+  static Future<Directory?> _persistentQrStore() async {
+    final dir = await getApplicationSupportDirectory();
+    return Directory('${dir.path}/library_qr');
+  }
 
   /// Home page fetched by the last login/restore, reused by the first
   /// [fetchStudentData] to avoid downloading it twice.
@@ -379,9 +396,56 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
   }
 
   @override
+  Future<LibraryCatalog> fetchLibraryCatalog() => _library.fetchCatalog();
+
+  @override
+  Future<List<DateTime>> fetchLibraryDays(
+    LibraryRoom room,
+    Duration duration,
+  ) => _library.fetchDays(room, duration);
+
+  @override
+  Future<List<LibrarySlot>> fetchLibrarySlots(
+    LibraryRoom room,
+    DateTime day,
+    Duration duration,
+  ) => _library.fetchSlots(room, day, duration);
+
+  @override
+  Future<LibraryReservation> bookLibrarySeat(
+    LibrarySlot slot, {
+    required String recaptchaToken,
+  }) => _library.book(slot, recaptchaToken: recaptchaToken);
+
+  @override
+  Future<LibraryReservation> createLibraryAccessPass(
+    LibraryRoom pass, {
+    required String recaptchaToken,
+  }) => _library.createAccessPass(pass, recaptchaToken: recaptchaToken);
+
+  @override
+  Future<List<LibraryReservation>> fetchLibraryReservations() =>
+      _library.fetchReservations();
+
+  @override
+  Future<LibraryReservation> fetchLibraryReservationDetail(
+    LibraryReservation reservation,
+  ) => _library.fetchDetail(reservation);
+
+  @override
+  Future<void> cancelLibraryReservation(LibraryReservation reservation) =>
+      _library.cancel(reservation);
+
+  @override
+  Future<Uint8List> fetchLibraryReservationPdf(
+    LibraryReservation reservation,
+  ) => _library.fetchPdf(reservation);
+
+  @override
   Future<void> logout() async {
     final http = await _http;
     _cachedHomeHtml = null;
+    await _library.reset();
     try {
       await http.get(casLogoutUrl);
     } catch (_) {

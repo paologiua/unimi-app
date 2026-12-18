@@ -41,22 +41,36 @@ class AppTile extends StatelessWidget with FTileMixin {
   }
 }
 
-/// A rounded group of [AppTile]s with an optional label above.
+/// A rounded group of [AppTile]s with an optional label above, and
+/// [labelTrailing] at the end of the label, such as an action.
 class AppTileGroup extends StatelessWidget {
   const AppTileGroup({
     super.key,
     required this.children,
     this.label,
+    this.labelTrailing,
     this.description,
   });
 
   final List<AppTile> children;
   final String? label;
+  final Widget? labelTrailing;
   final String? description;
 
   @override
   Widget build(BuildContext context) => FTileGroup(
-    label: label == null ? null : Text(label!),
+    label: label == null
+        ? null
+        : labelTrailing == null
+        ? Text(label!)
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Text(label!)),
+              const SizedBox(width: 8),
+              labelTrailing!,
+            ],
+          ),
     description: description == null ? null : Text(description!),
     children: children,
   );
