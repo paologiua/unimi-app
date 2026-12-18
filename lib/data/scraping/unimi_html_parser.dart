@@ -321,6 +321,16 @@ class UnimiHtmlParser {
           ),
   ];
 
+  /// The link to the next page of a paginated list, relative to the page.
+  /// Null on the last page.
+  static String? nextPageLink(String html) {
+    for (final a in BeautifulSoup(html).findAll('a')) {
+      final href = a.attributes['href'] ?? '';
+      if (href.contains('pager-next')) return href;
+    }
+    return null;
+  }
+
   /// The sessions of an exam ("Selezione appello") and, for each, the link
   /// that loads its details. The registration links are never returned:
   /// only whether they are there.

@@ -71,6 +71,23 @@ class FakeUnimiDataSource implements UnimiDataSource {
   /// What [fetchPlanExams] returns.
   List<PlanExam> planExams = samplePlanExams;
 
+  /// The exams of the degree course outside the plan, for
+  /// [fetchDegreeExams].
+  List<PlanExam> otherDegreeExams = sampleOtherDegreeExams;
+
+  @override
+  Future<({List<PlanExam> plan, List<PlanExam> others})>
+  fetchDegreeExams() async {
+    if (sessionExpired) throw const SessionExpiredException();
+    return (
+      plan: [
+        for (final e in planExams)
+          PlanExam(code: e.code, name: e.name, credits: e.credits),
+      ],
+      others: otherDegreeExams,
+    );
+  }
+
   /// Codes passed to [fetchExamSessions].
   final fetchedSessions = <String>[];
 
@@ -138,6 +155,11 @@ const sampleRegistrations = [
     position: '3',
     confirmationCode: '1A23BCDEF4-56GH',
   ),
+];
+
+const sampleOtherDegreeExams = [
+  PlanExam(code: 'F1X09', name: 'COMPUTER VISION', credits: '6'),
+  PlanExam(code: 'F1X10', name: 'INFORMATICA TEORICA', credits: '6'),
 ];
 
 const samplePlanExams = [

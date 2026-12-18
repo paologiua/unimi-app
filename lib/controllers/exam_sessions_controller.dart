@@ -15,6 +15,11 @@ part 'exam_sessions_controller.g.dart';
 Future<List<PlanExam>> planExams(Ref ref) =>
     _load(ref, (source) => source.fetchPlanExams());
 
+/// The exams of the degree course not passed yet: in the plan and not.
+@riverpod
+Future<({List<PlanExam> plan, List<PlanExam> others})> degreeExams(Ref ref) =>
+    _load(ref, (source) => source.fetchDegreeExams());
+
 /// The sessions of one exam, with registration window, time and place.
 @riverpod
 Future<List<ExamSession>> examSessions(Ref ref, String examCode) =>

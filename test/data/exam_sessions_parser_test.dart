@@ -177,4 +177,12 @@ void main() {
     );
     expect(UnimiHtmlParser.receiptLink(confirmedRegistrationsHtml), isNull);
   });
+
+  test('finds the next page of a list', () {
+    expect(
+      UnimiHtmlParser.nextPageLink(degreeExamsPage1Html),
+      '../wicket/page?5-1.ILinkListener-form-listEsamiPanel-pager-next',
+    );
+    expect(UnimiHtmlParser.nextPageLink(degreeExamsPage2Html), isNull);
+  });
 }

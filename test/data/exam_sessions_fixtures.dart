@@ -112,3 +112,28 @@ Hai completato correttamente l'iscrizione. Il codice di conferma è il seguente:
 <div class="row"><div class="col-sm-4"><a class="btn btn-default btn-lg" name="buttons:cancel" id="cancella" value="indietro" href="../esame/iscrizioneAppelloRiepilogo?4-1.ILinkListener-form-indietro"><span>Torna alla pagina Esami</span></a></div></div>
 </form></body></html>
 ''';
+
+// "Esami del tuo corso di studio", two pages of a Wicket pager.
+const degreeExamsPage1Html = '''
+<html><head><title>Esami del tuo corso di studio</title></head><body>
+<form><h3>Esami del tuo corso di studio</h3>
+<table class="table table-bordered table-striped smart-table"><thead><tr class="headers"><th>Codice</th><th>Descrizione</th><th>Crediti</th><th></th></tr></thead>
+<tbody>
+<tr><td>F1X01-</td><td>ALGORITMI AVANZATI</td><td>6</td><td><a class="btn btn-xs btn-primary" href="../wicket/page?5-1.ILinkListener-form-listEsamiPanel-table-body-rows-1-cells-4-cell-actionButton">Iscrizione</a></td></tr>
+<tr><td>F1X09-</td><td>COMPUTER VISION</td><td>6</td><td><a class="btn btn-xs btn-primary" href="../wicket/page?5-1.ILinkListener-form-listEsamiPanel-table-body-rows-2-cells-4-cell-actionButton">Iscrizione</a></td></tr>
+</tbody></table>
+<div class="pagination"><ul><li class="active"><span>1</span></li><li><a href="../wicket/page?5-1.ILinkListener-form-listEsamiPanel-pager-navigation-1-pageLink">2</a></li>
+<li><a href="../wicket/page?5-1.ILinkListener-form-listEsamiPanel-pager-next">&gt;</a></li></ul></div>
+<span>Trovati 3 record</span></form></body></html>
+''';
+
+const degreeExamsPage2Html = '''
+<html><head><title>Esami del tuo corso di studio</title></head><body>
+<form><h3>Esami del tuo corso di studio</h3>
+<table class="table table-bordered table-striped smart-table"><thead><tr class="headers"><th>Codice</th><th>Descrizione</th><th>Crediti</th><th></th></tr></thead>
+<tbody>
+<tr><td>F1X10-</td><td>INFORMATICA TEORICA</td><td>6</td><td><a class="btn btn-xs btn-primary" href="../wicket/page?6-1.ILinkListener-form-listEsamiPanel-table-body-rows-1-cells-4-cell-actionButton">Iscrizione</a></td></tr>
+</tbody></table>
+<div class="pagination"><ul><li><a href="../wicket/page?6-1.ILinkListener-form-listEsamiPanel-pager-prev">&lt;</a></li><li class="active"><span>2</span></li></ul></div>
+</form></body></html>
+''';

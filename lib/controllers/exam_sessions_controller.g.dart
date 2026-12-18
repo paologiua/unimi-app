@@ -25,6 +25,31 @@ final planExamsProvider = AutoDisposeFutureProvider<List<PlanExam>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef PlanExamsRef = AutoDisposeFutureProviderRef<List<PlanExam>>;
+String _$degreeExamsHash() => r'f5f55c1b5c031f57634209631aaefa3055f79fe1';
+
+/// The exams of the degree course not passed yet: in the plan and not.
+///
+/// Copied from [degreeExams].
+@ProviderFor(degreeExams)
+final degreeExamsProvider =
+    AutoDisposeFutureProvider<
+      ({List<PlanExam> plan, List<PlanExam> others})
+    >.internal(
+      degreeExams,
+      name: r'degreeExamsProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$degreeExamsHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef DegreeExamsRef =
+    AutoDisposeFutureProviderRef<
+      ({List<PlanExam> plan, List<PlanExam> others})
+    >;
 String _$examSessionsHash() => r'40af36a4def5e32602162205e7aed193bbd0dcbb';
 
 /// Copied from Dart SDK

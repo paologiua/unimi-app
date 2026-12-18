@@ -37,6 +37,10 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
   static const planExamsUrl =
       'https://studente.unimi.it/foIscrizioneEsami/esamiPack/EsamiNonSostenutiInPianoPage';
 
+  /// "Esami del tuo corso di studio" of the same service, paginated.
+  static const degreeExamsUrl =
+      'https://studente.unimi.it/foIscrizioneEsami/esamiPack/EsamiNonSostenutiDelCorsoPage';
+
   /// "Iscrizioni confermate agli esami" of the same service.
   static const confirmedRegistrationsUrl =
       'https://studente.unimi.it/foIscrizioneEsami/esamiPack/EsamiIscrizioniConfermatePage';
@@ -193,15 +197,63 @@ class ScrapingUnimiDataSource implements UnimiDataSource {
   }
 
   @override
+  Future<({List<PlanExam> plan, List<PlanExam> others})>
+  fetchDegreeExams() async {
+    final list = await _getExamPage(Uri.parse(planExamsUrl));
+    final plan = [
+      for (final (exam, _) in UnimiHtmlParser.parsePlanExams(list.html)) exam,
+    ];
+    final inPlan = {for (final exam in plan) exam.code};
+    final others = [
+      for (final (exam, _) in await _degreeExamRows())
+        if (!inPlan.contains(exam.code)) exam,
+    ];
+    int byName(PlanExam a, PlanExam b) => a.name.compareTo(b.name);
+    return (plan: plan..sort(byName), others: others..sort(byName));
+  }
+
+  /// The rows of every page of "Esami del tuo corso di studio", with their
+  /// links resolved. Stops at the row of [untilCode], whose link is then
+  /// still valid: the site only keeps the links of the page last opened.
+  Future<List<(PlanExam, Uri)>> _degreeExamRows({String? untilCode}) async {
+    var page = await _getExamPage(Uri.parse(degreeExamsUrl));
+    final rows = <(PlanExam, Uri)>[];
+    final seen = <String>{};
+    for (var pages = 0; pages < 20; pages++) {
+      var added = false;
+      for (final (exam, link) in UnimiHtmlParser.parsePlanExams(page.html)) {
+        if (!seen.add(exam.code)) continue;
+        added = true;
+        rows.add((exam, page.uri.resolve(link)));
+        if (exam.code == untilCode) return rows;
+      }
+      final next = UnimiHtmlParser.nextPageLink(page.html);
+      // A page with nothing new means the pager went round.
+      if (next == null || !added) break;
+      page = await _getExamPage(page.uri.resolve(next));
+    }
+    return rows;
+  }
+
+  @override
   Future<List<ExamSession>> fetchExamSessions(String examCode) async {
     final list = await _getExamPage(Uri.parse(planExamsUrl));
-    final link = UnimiHtmlParser.parsePlanExams(list.html)
+    final planLink = UnimiHtmlParser.parsePlanExams(list.html)
         .where((row) => row.$1.code == examCode)
         .firstOrNull
         ?.$2;
-    if (link == null) return const [];
+    final Uri link;
+    if (planLink != null) {
+      link = list.uri.resolve(planLink);
+    } else {
+      // Not in the plan: look for it among the exams of the degree course.
+      final rows = await _degreeExamRows(untilCode: examCode);
+      final last = rows.lastOrNull;
+      if (last == null || last.$1.code != examCode) return const [];
+      link = last.$2;
+    }
 
-    final page = await _getExamPage(list.uri.resolve(link));
+    final page = await _getExamPage(link);
     final (:sessions, :detailLinks) = UnimiHtmlParser.parseExamSessions(
       page.html,
     );

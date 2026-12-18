@@ -161,6 +161,10 @@ void main() {
     ResponseBody site(Uri uri) {
       final url = uri.toString();
       if (url == exams) return _redirect('$exams?2');
+      // The degree course has no other exams.
+      if (url == ScrapingUnimiDataSource.degreeExamsUrl) {
+        return _page('<html></html>');
+      }
       if (url == '$exams?2') return _page(planExamsHtml);
       if (url.contains('rows-1-cells-4')) {
         return _redirect('${base}iscrizioneAppelloPack/SelezioneAppelloPage?3');
@@ -340,6 +344,57 @@ void main() {
       await expectLater(
         _source(adapter).fetchConfirmedRegistrations(),
         throwsA(isA<SessionExpiredException>()),
+      );
+    });
+  });
+
+  group('degree exams', () {
+    const degree = ScrapingUnimiDataSource.degreeExamsUrl;
+    const plan = ScrapingUnimiDataSource.planExamsUrl;
+    const base = 'https://studente.unimi.it/foIscrizioneEsami/';
+
+    ResponseBody site(Uri uri) {
+      final url = uri.toString();
+      if (url == degree) return _redirect('$degree?5');
+      if (url == '$degree?5') return _page(degreeExamsPage1Html);
+      if (url.contains('5-1.ILinkListener-form-listEsamiPanel-pager-next')) {
+        return _redirect('$degree?6');
+      }
+      if (url == '$degree?6') return _page(degreeExamsPage2Html);
+      if (url == plan) return _page(planExamsHtml);
+      if (url.contains(
+        '6-1.ILinkListener-form-listEsamiPanel-table-body-rows-1',
+      )) {
+        return _redirect('${base}iscrizioneAppelloPack/SelezioneAppelloPage?7');
+      }
+      if (url.endsWith('SelezioneAppelloPage?7')) {
+        return _page(examSessionsHtml);
+      }
+      if (url.contains('detailLink')) return _page(openSessionDetailXml);
+      throw DioException(requestOptions: RequestOptions(path: url));
+    }
+
+    test('lists the plan exams, then the others of every page', () async {
+      final (:plan, :others) = await _source(_FakeAdapter(site))
+          .fetchDegreeExams();
+      expect(plan.map((e) => e.name), ['ALGORITMI AVANZATI', 'CRITTOGRAFIA']);
+      // ALGORITMI AVANZATI is in both lists: shown once, in the plan.
+      expect(others.map((e) => [e.code, e.name, e.credits]), [
+        ['F1X09', 'COMPUTER VISION', '6'],
+        ['F1X10', 'INFORMATICA TEORICA', '6'],
+      ]);
+    });
+
+    test('loads the sessions of an exam not in the plan', () async {
+      final adapter = _FakeAdapter(site);
+      final sessions = await _source(adapter).fetchExamSessions('F1X10');
+      expect(sessions.map((s) => s.date), ['08/01/2027', '29/03/2027']);
+      // Its link was followed from the page it is on.
+      expect(
+        adapter.requested.map((u) => u.toString()),
+        contains(
+          contains('6-1.ILinkListener-form-listEsamiPanel-table-body-rows-1'),
+        ),
       );
     });
   });

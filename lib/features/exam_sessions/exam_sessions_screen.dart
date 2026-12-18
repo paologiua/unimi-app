@@ -71,6 +71,11 @@ class ExamSessionsScreen extends ConsumerWidget {
                 onPress: () => ref.invalidate(provider),
               ),
             ),
+          if (sessions.isEmpty && value.hasValue)
+            const AppText(
+              'Nessun appello disponibile.',
+              tone: AppTextTone.muted,
+            ),
           for (final (i, session) in sessions.indexed)
             Appear(
               index: i + 1,

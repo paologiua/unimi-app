@@ -29,8 +29,15 @@ abstract interface class UnimiDataSource {
   /// Throws [SessionExpiredException] if the user must log in again.
   Future<List<PlanExam>> fetchPlanExams();
 
-  /// The sessions of the exam with [examCode], with their details
-  /// (registration window, time, place). Empty if the exam isn't found.
+  /// The exams of the student's degree course not passed yet, without their
+  /// sessions: those of the study plan and the others ("Esami del tuo corso
+  /// di studio"), each sorted by name.
+  /// Throws [SessionExpiredException] if the user must log in again.
+  Future<({List<PlanExam> plan, List<PlanExam> others})> fetchDegreeExams();
+
+  /// The sessions of the exam with [examCode], an exam of the study plan or
+  /// of the degree course, with their details (registration window, time,
+  /// place). Empty if the exam isn't found.
   Future<List<ExamSession>> fetchExamSessions(String examCode);
 
   /// The exam sessions the student has registered for, with their summary

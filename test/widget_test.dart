@@ -314,6 +314,30 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('lists and searches the exams of the degree course', (
+    tester,
+  ) async {
+    final source = FakeUnimiDataSource(hasSavedSession: true);
+    await tester.pumpWidget(app(source));
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Esami del corso di laurea'));
+
+    expect(find.text('Nel tuo piano di studi (3)'), findsOneWidget);
+    expect(find.text('Altri esami del corso (2)'), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText), 'vision');
+    await tester.pumpAndSettle();
+    expect(find.text('Altri esami del corso (1)'), findsOneWidget);
+    expect(find.textContaining('Nel tuo piano'), findsNothing);
+    expect(find.text('Informatica Teorica'), findsNothing);
+
+    await tester.tap(find.text('Computer Vision'));
+    await tester.pumpAndSettle();
+    expect(source.fetchedSessions, ['F1X09']);
+    expect(find.text('Nessun appello disponibile.'), findsOneWidget);
+  });
+
   testWidgets('shows study regime and badge in the personal data', (
     tester,
   ) async {

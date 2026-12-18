@@ -89,6 +89,14 @@ class HomeScreen extends StatelessWidget {
       ),
       const SizedBox(height: AppSpacing.md),
       QuickActionCard(
+        icon: AppIcons.school,
+        title: 'Esami del corso di laurea',
+        subtitle: 'Tutti gli esami e i loro appelli',
+        tint: colors.sky,
+        onPress: () => Navigator.of(context).pushNamed('/degree-exams'),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      QuickActionCard(
         icon: AppIcons.personalData,
         title: 'Dati personali',
         subtitle: 'Matricola, iscrizione e contatti',
